@@ -1,0 +1,15 @@
+# 冒烟实验：三个单车样例场景 × (goal_seeker, dwa)。用来验证底座，也用来生成 results/sample/。
+#   python scripts/run_batch.py --config configs/experiments/smoke.yaml
+name: smoke
+scenes:                              # glob 模式或具体路径，相对仓库根目录
+  - scenes/sample/random_demo.yaml
+  - scenes/sample/u_shape_demo.yaml
+  - scenes/sample/narrow_demo.yaml
+split: sample                        # 只取 meta.json 里 split 相符的场景
+methods:
+  - {name: goal_seeker, params_file: null}
+  - {name: dwa, params_file: configs/methods/dwa_default.yaml}
+sensing_radius: null
+max_time: 120
+workers: 4
+save_traj: true

@@ -1,0 +1,26 @@
+# 环境与缓存
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# 实验产物：轨迹文件体积大，不进仓库；runs.csv / env.json 要提交
+results/**/traj/
+results/_archive/
+# 例外：样例数据（给分析脚本用）整个提交
+!results/sample/traj/
+
+# 动画
+*.gif
+*.mp4
+# 例外：docs 下的示例动图要提交
+!docs/**/*.gif
+
+# IR-SIM 保存动画时的输出目录和帧缓存
+animation/
+animation_buffer/

@@ -1,0 +1,24 @@
+{
+  "scene_id": "random_demo",
+  "scene_type": "random",
+  "split": "sample",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_sample_scenes.py",
+  "n_robots": 1,
+  "robots": [
+    {
+      "start": [
+        2.0,
+        2.0,
+        0.0
+      ],
+      "goal": [
+        18.0,
+        18.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": 23.623,
+  "notes": "手写的随机障碍样例：9 个圆 / 矩形障碍。 astar_length 由本脚本的简易栅格 A* 给出，待 feasibility.check 实现后复核。"
+}

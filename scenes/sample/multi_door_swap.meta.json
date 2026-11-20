@@ -1,0 +1,35 @@
+{
+  "scene_id": "multi_door_swap",
+  "scene_type": "multi",
+  "split": "sample",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_sample_scenes.py",
+  "n_robots": 2,
+  "robots": [
+    {
+      "start": [
+        7.0,
+        10.0,
+        0.0
+      ],
+      "goal": [
+        13.0,
+        10.0
+      ]
+    },
+    {
+      "start": [
+        13.0,
+        10.0,
+        3.141593
+      ],
+      "goal": [
+        7.0,
+        10.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "两车隔着宽 0.8 m 的门互换位置，门一次只能过一辆车。"
+}

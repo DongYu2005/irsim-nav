@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "irsim-nav"
+version = "0.1.0"
+description = "课程大作业 A 题：IR-SIM 移动机器人避障导航（APF / DWA / 多车去中心化避障）"
+requires-python = ">=3.10"
+# 精确版本锁在 requirements.txt 里，这里只写下限
+dependencies = [
+    "ir-sim>=2.12.1",
+    "numpy",
+    "shapely>=2.1",
+    "matplotlib",
+    "pyyaml",
+    "pandas",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]          # 让 tests 能 import 顶层的 analysis 包
+filterwarnings = ["ignore::DeprecationWarning"]

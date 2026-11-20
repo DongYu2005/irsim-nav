@@ -1,0 +1,24 @@
+{
+  "scene_id": "u_shape_demo",
+  "scene_type": "u_shape",
+  "split": "sample",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_sample_scenes.py",
+  "n_robots": 1,
+  "robots": [
+    {
+      "start": [
+        3.0,
+        10.0,
+        0.0
+      ],
+      "goal": [
+        17.0,
+        10.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": 16.237,
+  "notes": "U 形陷阱：开口朝 -x（朝向起点），内部宽 4.4 m、深 3 m，目标在 U 的正后方。 astar_length 由本脚本的简易栅格 A* 给出，待 feasibility.check 实现后复核。"
+}

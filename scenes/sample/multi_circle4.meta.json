@@ -1,0 +1,57 @@
+{
+  "scene_id": "multi_circle4",
+  "scene_type": "multi",
+  "split": "sample",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_sample_scenes.py",
+  "n_robots": 4,
+  "robots": [
+    {
+      "start": [
+        16.0,
+        10.0,
+        3.141593
+      ],
+      "goal": [
+        4.0,
+        10.0
+      ]
+    },
+    {
+      "start": [
+        10.0,
+        16.0,
+        -1.570796
+      ],
+      "goal": [
+        10.0,
+        4.0
+      ]
+    },
+    {
+      "start": [
+        4.0,
+        10.0,
+        0.0
+      ],
+      "goal": [
+        16.0,
+        10.0
+      ]
+    },
+    {
+      "start": [
+        10.0,
+        4.0,
+        1.570796
+      ],
+      "goal": [
+        10.0,
+        16.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "四车对穿：站在圆心 (10, 10)、半径 6 m 的圆上，目标是正对面的点。"
+}

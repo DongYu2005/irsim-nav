@@ -1,0 +1,24 @@
+{
+  "scene_id": "narrow_demo",
+  "scene_type": "narrow",
+  "split": "sample",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_sample_scenes.py",
+  "n_robots": 1,
+  "robots": [
+    {
+      "start": [
+        3.0,
+        8.0,
+        0.0
+      ],
+      "goal": [
+        17.0,
+        12.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": 15.657,
+  "notes": "x = 10 处一堵厚 0.4 m 的墙，门在 y ∈ [9.6, 10.4]，宽 0.8 m。 astar_length 由本脚本的简易栅格 A* 给出，待 feasibility.check 实现后复核。"
+}

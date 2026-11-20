@@ -1,0 +1,13 @@
+# 主实验：2 种方法 × 30 个测试场景 = 60 行（负责人：浩文）。
+# 前置条件：scenes/test/ 已生成；apf 已实现；apf_tuned.yaml / dwa_tuned.yaml 已提交。
+# 跑主实验时 split 必须是 test，调参只能用 split=tune 的场景。
+name: main
+scenes: ["scenes/test/*.yaml"]
+split: test
+methods:
+  - {name: apf, params_file: configs/methods/apf_tuned.yaml}
+  - {name: dwa, params_file: configs/methods/dwa_tuned.yaml}
+sensing_radius: null
+max_time: 120
+workers: 4
+save_traj: true

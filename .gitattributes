@@ -1,0 +1,6 @@
+# 统一用 LF 换行，避免 Windows 和 CI 之间换行符来回变
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.npz binary
+*.mp4 binary

@@ -1,0 +1,29 @@
+# IR-SIM 世界模板。nav.scene_io.make_world_yaml() 以它为底生成场景：
+#   - world 段原样照抄；
+#   - robot 列表的第 0 项是"小车原型"，每辆车复制一份后只改 state 和 goal；
+#   - obstacle 由生成器填入，并自动追加四面边界墙。
+# 这里的数值就是题目约束，nav.scene_io.validate_world() 会检查场景文件是否与之一致，
+# 不要在单个场景里改它们。
+world:
+  height: 20
+  width: 20
+  step_time: 0.1          # 控制周期 0.1 s
+  sample_time: 0.1
+  offset: [0, 0]
+  collision_mode: 'stop'  # 碰撞后停在原地
+  control_mode: 'auto'
+
+robot:
+  - kinematics: {name: 'diff'}            # 差速；不设 noise，仿真是确定性的
+    shape: {name: 'circle', radius: 0.2}
+    state: [1, 1, 0]                      # x, y, theta
+    goal: [19, 19, 0]
+    vel_min: [0, -1.5]                    # 0 <= v <= 1 m/s，|w| <= 1.5 rad/s
+    vel_max: [1, 1.5]
+    goal_threshold: 0.3
+    arrive_mode: 'position'
+    # 不设 behavior：动作全部由我们的控制器给出
+    # 不设 acce：IR-SIM 默认为 inf，即环境不限制加速度
+    plot: {show_trajectory: true, show_goal: true}
+
+obstacle: []

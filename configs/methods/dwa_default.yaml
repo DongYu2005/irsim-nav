@@ -1,0 +1,22 @@
+# DWA 默认参数（底座 v0，未调参）。调参结果另存为 dwa_tuned.yaml，不要改这个文件。
+# 各参数含义见 src/nav/controllers/dwa.py 的 DWAController 文档。
+
+# 动态窗口：只是算法内部的加速度假设，环境本身不限制加速度
+max_accel: 1.0        # m/s^2
+max_dyaw: 3.0         # rad/s^2
+
+# 采样分辨率
+v_res: 0.05           # m/s
+w_res: 0.1            # rad/s
+
+# 前向预测
+predict_time: 2.0     # s
+dt: 0.1               # s，等于控制周期
+
+# 三项代价的权重（各项代价已归一化到 [0, 1]）
+heading_gain: 1.0
+clearance_gain: 0.5
+velocity_gain: 0.5
+
+clearance_cap: 1.0    # m，净空超过它之后障碍代价为 0
+safety_margin: 0.05   # m
