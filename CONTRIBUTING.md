@@ -45,7 +45,7 @@ gh pr create --fill
 ## 代码习惯
 
 - 文本文件一律 UTF-8，读写时显式写 `encoding="utf-8"`；路径用 `pathlib`。
-- **场景的世界 YAML 只能有 ASCII 字符**（IR-SIM 在中文 Windows 上按 GBK 读文件），
+- **场景的世界 YAML 和 `requirements.txt` 只能有 ASCII 字符**（IR-SIM 和 pip 在中文 Windows 上按 GBK 读它们），
   中文说明写在 meta.json 的 `notes` 里。用 `nav.scene_io.write_scene` 生成就不会出问题。
 - 调用 `irsim.make()` 传绝对路径；批量实验用 `headless=True`。一般不需要直接调用它，
   用 `nav.runner.run_episode` 或 `nav.env_wrapper.NavEnv`。

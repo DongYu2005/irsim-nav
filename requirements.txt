@@ -1,5 +1,6 @@
-# 锁定为底座开发时实际安装的版本（2026-11-20，Windows 11 / Python 3.12.9）。
-# CI 在 ubuntu-latest + Python 3.11 上用同一份文件安装。
+# Pinned to the versions the base was developed and tested with
+# (2026-11-20, Windows 11 / Python 3.12.9). CI installs the same file on ubuntu-latest / Python 3.11.
+# Keep this file ASCII-only: pip decodes it with the system locale (GBK on Chinese Windows).
 ir-sim==2.12.1
 numpy==1.26.4
 shapely==2.2.0
