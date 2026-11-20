@@ -276,7 +276,7 @@ def _run_task(task: dict) -> dict:
 # --------------------------------------------------------------------------- #
 def write_csv(path: Path, rows: Sequence[dict]) -> None:
     with path.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(CSV_COLUMNS))
+        w = csv.DictWriter(f, fieldnames=list(CSV_COLUMNS), lineterminator="\n")
         w.writeheader()
         for row in rows:
             w.writerow({k: ("" if row[k] is None else row[k]) for k in CSV_COLUMNS})
