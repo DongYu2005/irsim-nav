@@ -1,0 +1,24 @@
+{
+  "scene_id": "narrow_test_005",
+  "scene_type": "narrow",
+  "split": "test",
+  "seed": 5,
+  "generator": "nav.scenes.generator@5e8a2ec",
+  "n_robots": 1,
+  "robots": [
+    {
+      "start": [
+        1.843,
+        11.937,
+        2.734
+      ],
+      "goal": [
+        17.28,
+        6.28
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": 19.614,
+  "notes": "狭窄通道：竖墙在 x = 10.31，墙厚 0.48 m，走廊（长 3.87 m）宽 1.05 m，中心在 y = 4.43。"
+}

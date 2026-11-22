@@ -1,0 +1,24 @@
+{
+  "scene_id": "random_tune_1004",
+  "scene_type": "random",
+  "split": "tune",
+  "seed": 1004,
+  "generator": "nav.scenes.generator@5e8a2ec",
+  "n_robots": 1,
+  "robots": [
+    {
+      "start": [
+        1.141,
+        1.436,
+        0.275
+      ],
+      "goal": [
+        17.268,
+        17.904
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": 23.562,
+  "notes": "随机障碍 14 个（圆和矩形），起点左下、终点右上，直线路径至少被一个障碍挡住。"
+}
