@@ -209,6 +209,7 @@ def _base_row(task: dict, meta: dict, robot_id: int, env_info: dict) -> EpisodeR
         completion_time=None,
         astar_length=meta.get("astar_length"),
         min_clearance=None,
+        min_robot_clearance=None,
         decision_ms_mean=None,
         decision_ms_p95=None,
         decision_ms_max=None,
@@ -249,6 +250,8 @@ def _run_task(task: dict) -> dict:
             row.path_length = round(r.path_length, 4)
             row.completion_time = r.sim_time if r.success else None
             row.min_clearance = round(r.min_clearance, 4)
+            if r.min_robot_clearance is not None:
+                row.min_robot_clearance = round(r.min_robot_clearance, 4)
             if len(r.decision_ms):
                 row.decision_ms_mean = round(float(np.mean(r.decision_ms)), 4)
                 row.decision_ms_p95 = round(float(np.percentile(r.decision_ms, 95)), 4)

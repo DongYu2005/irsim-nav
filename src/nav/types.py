@@ -23,6 +23,7 @@ MAX_TIME: float = 120.0       # 默认超时，s
 END_REASONS = ("success", "collision", "timeout", "error")
 SCENE_TYPES = ("random", "u_shape", "narrow", "multi")
 SPLITS = ("tune", "test", "sample")
+NEIGHBOR_STATUSES = ("running", "arrived", "collided")
 
 
 # --------------------------------------------------------------------------- #
@@ -47,7 +48,8 @@ class NeighborInfo:          # 只有多车场景才会出现
     pose: Pose
     velocity: tuple[float, float]   # 该车当前的 (v, ω)
     radius: float
-    message: dict                   # 该车上一步广播的消息，协商时用
+    message: dict                   # 该车上一步广播的消息，协商时用；已结束的车是 {}
+    status: str = "running"         # running | arrived | collided：该车还在跑 / 已到达停住 / 已撞停
 
 
 @dataclass(frozen=True)
@@ -122,7 +124,8 @@ class EpisodeRow:
     path_length: float
     completion_time: float | None       # 只有成功时才填
     astar_length: float | None
-    min_clearance: float | None
+    min_clearance: float | None         # 到静态障碍（含边界墙）的最小距离 − 车半径
+    min_robot_clearance: float | None   # 到其他车的最小间距（表面到表面）；单车时为空
     decision_ms_mean: float | None
     decision_ms_p95: float | None
     decision_ms_max: float | None
