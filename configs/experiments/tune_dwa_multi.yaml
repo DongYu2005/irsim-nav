@@ -1,0 +1,48 @@
+# Tuning grid for the DWA weights used by the multi-robot method family (dwa_multi.yaml).
+# Method: mr_naive (A* path + DWA tracking, no negotiation), single-robot scenes, split=tune only.
+# 3 heading x 3 clearance x 2 velocity x 2 clearance_cap = 36 parameter sets x 15 scenes.
+# Label: h<heading>_c<clearance>_v<velocity>_cap<clearance_cap>
+name: tune_dwa_multi
+scenes: ["scenes/tune/*.yaml"]
+split: tune
+methods:
+  - {name: mr_naive, label: h0.3_c0.1_v0.5_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.3, clearance_gain: 0.1, velocity_gain: 0.5, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h0.3_c0.1_v0.5_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.3, clearance_gain: 0.1, velocity_gain: 0.5, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h0.3_c0.1_v1.0_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.3, clearance_gain: 0.1, velocity_gain: 1.0, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h0.3_c0.1_v1.0_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.3, clearance_gain: 0.1, velocity_gain: 1.0, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h0.3_c0.2_v0.5_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.3, clearance_gain: 0.2, velocity_gain: 0.5, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h0.3_c0.2_v0.5_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.3, clearance_gain: 0.2, velocity_gain: 0.5, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h0.3_c0.2_v1.0_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.3, clearance_gain: 0.2, velocity_gain: 1.0, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h0.3_c0.2_v1.0_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.3, clearance_gain: 0.2, velocity_gain: 1.0, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h0.3_c0.5_v0.5_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.3, clearance_gain: 0.5, velocity_gain: 0.5, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h0.3_c0.5_v0.5_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.3, clearance_gain: 0.5, velocity_gain: 0.5, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h0.3_c0.5_v1.0_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.3, clearance_gain: 0.5, velocity_gain: 1.0, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h0.3_c0.5_v1.0_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.3, clearance_gain: 0.5, velocity_gain: 1.0, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h0.5_c0.1_v0.5_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.5, clearance_gain: 0.1, velocity_gain: 0.5, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h0.5_c0.1_v0.5_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.5, clearance_gain: 0.1, velocity_gain: 0.5, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h0.5_c0.1_v1.0_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.5, clearance_gain: 0.1, velocity_gain: 1.0, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h0.5_c0.1_v1.0_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.5, clearance_gain: 0.1, velocity_gain: 1.0, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h0.5_c0.2_v0.5_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.5, clearance_gain: 0.2, velocity_gain: 0.5, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h0.5_c0.2_v0.5_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.5, clearance_gain: 0.2, velocity_gain: 0.5, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h0.5_c0.2_v1.0_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.5, clearance_gain: 0.2, velocity_gain: 1.0, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h0.5_c0.2_v1.0_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.5, clearance_gain: 0.2, velocity_gain: 1.0, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h0.5_c0.5_v0.5_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.5, clearance_gain: 0.5, velocity_gain: 0.5, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h0.5_c0.5_v0.5_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.5, clearance_gain: 0.5, velocity_gain: 0.5, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h0.5_c0.5_v1.0_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.5, clearance_gain: 0.5, velocity_gain: 1.0, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h0.5_c0.5_v1.0_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 0.5, clearance_gain: 0.5, velocity_gain: 1.0, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h1.0_c0.1_v0.5_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 1.0, clearance_gain: 0.1, velocity_gain: 0.5, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h1.0_c0.1_v0.5_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 1.0, clearance_gain: 0.1, velocity_gain: 0.5, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h1.0_c0.1_v1.0_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 1.0, clearance_gain: 0.1, velocity_gain: 1.0, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h1.0_c0.1_v1.0_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 1.0, clearance_gain: 0.1, velocity_gain: 1.0, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h1.0_c0.2_v0.5_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 1.0, clearance_gain: 0.2, velocity_gain: 0.5, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h1.0_c0.2_v0.5_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 1.0, clearance_gain: 0.2, velocity_gain: 0.5, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h1.0_c0.2_v1.0_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 1.0, clearance_gain: 0.2, velocity_gain: 1.0, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h1.0_c0.2_v1.0_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 1.0, clearance_gain: 0.2, velocity_gain: 1.0, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h1.0_c0.5_v0.5_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 1.0, clearance_gain: 0.5, velocity_gain: 0.5, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h1.0_c0.5_v0.5_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 1.0, clearance_gain: 0.5, velocity_gain: 0.5, clearance_cap: 1.0}}
+  - {name: mr_naive, label: h1.0_c0.5_v1.0_cap0.5, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 1.0, clearance_gain: 0.5, velocity_gain: 1.0, clearance_cap: 0.5}}
+  - {name: mr_naive, label: h1.0_c0.5_v1.0_cap1.0, params_file: configs/methods/dwa_multi.yaml, params: {heading_gain: 1.0, clearance_gain: 0.5, velocity_gain: 1.0, clearance_cap: 1.0}}
+sensing_radius: null
+max_time: 120
+workers: 8
+save_traj: false

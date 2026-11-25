@@ -1,0 +1,18 @@
+# Multi-robot experiment, sensing radius = 4 m. Same methods and scenes at three radii (2 / 4 / 8 m):
+#   python scripts/run_batch.py --config configs/experiments/multi_r4.yaml
+# Then: python -m nav.multi.report results/multi_r2 results/multi_r4 results/multi_r8
+name: multi_r4
+scenes: ["scenes/multi/*.yaml"]
+split: test
+methods:
+  - {name: mr_naive}
+  - {name: mr_right}
+  - {name: mr_prio_id}
+  - {name: mr_prio_dist}
+  - {name: mr_fcfs}
+  - {name: mr_fcfs_cell}
+  - {name: mr_fcfs_nolock}
+sensing_radius: 4.0
+max_time: 120
+workers: 8
+save_traj: true

@@ -52,11 +52,11 @@ python scripts/run_batch.py --config configs/experiments/smoke.yaml
 configs/
   world_template.yaml      IR-SIM 世界模板（题目约束写在这里）
   methods/                 各方法的参数：<方法名>_default.yaml、<方法名>_tuned.yaml
-  experiments/             批量实验配置：smoke / main / param / multi
+  experiments/             批量实验配置：smoke / main / param / multi_r2、r4、r8 / tune_dwa_multi
 scenes/
   sample/                  5 个手写样例场景（3 个单车 + 2 个多车）
   tune/  test/             调参集、测试集（浩文生成）
-  multi/                   多车场景（东格）
+  multi/                   13 个多车评测场景（东格）
 src/nav/
   types.py                 数据结构和题目常量：Pose、Action、Observation、SceneInfo、EpisodeRow
   geometry.py              ObstacleMap：到障碍的距离查询
@@ -70,7 +70,7 @@ src/nav/
     dwa.py                 DWA 核心（东格）
     apf.py                 【桩】APF（津宁）
   scenes/                  【桩】generator.py、feasibility.py（浩文）
-  multi/                   多车扩展预留（东格）
+  multi/                   多车扩展（东格）：planner.py、controllers.py、report.py，见 docs/multi.md
 analysis/                  【桩】summary / plot_traj / plot_param / classify_fail（天健）
 scripts/                   run_demo.py、run_batch.py、make_sample_scenes.py、verify_irsim.py
 results/sample/            样例数据（给分析脚本用），已提交
@@ -117,6 +117,7 @@ DWA v0 正对障碍时会减速停住，这是去掉脱困策略后的已知问�
 ## 文档
 
 - [docs/interface.md](docs/interface.md)：接口约定（场景格式、观测与动作、控制器基类、终止规则、CSV 和轨迹字段、实验配置），附 IR-SIM 行为验证结果
+- [docs/multi.md](docs/multi.md)：多车扩展（全局路径 + DWA + 预约式协商，7 种方法的设计和评测结果）
 - [CONTRIBUTING.md](CONTRIBUTING.md)：分支、PR、调参和实验数据的约定
 - [docs/SOURCES.md](docs/SOURCES.md)：复用代码的来源和许可证
 - [docs/AI_USAGE.md](docs/AI_USAGE.md)：AI 辅助使用记录

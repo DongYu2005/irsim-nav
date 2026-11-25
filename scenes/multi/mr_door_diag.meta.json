@@ -1,0 +1,35 @@
+{
+  "scene_id": "mr_door_diag",
+  "scene_type": "multi",
+  "split": "test",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_multi_scenes.py",
+  "n_robots": 2,
+  "robots": [
+    {
+      "start": [
+        5.0,
+        7.0,
+        0.0
+      ],
+      "goal": [
+        15.0,
+        13.0
+      ]
+    },
+    {
+      "start": [
+        15.0,
+        7.0,
+        3.141593
+      ],
+      "goal": [
+        5.0,
+        13.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "宽 0.8 m 的门，两车斜着穿过。"
+}

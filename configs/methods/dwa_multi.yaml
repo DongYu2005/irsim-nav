@@ -1,0 +1,29 @@
+# 多车方法族（mr_naive / mr_right / mr_prio_id / mr_fcfs / mr_prio_dist）共用的参数。
+# 五种方法的底层完全一样（A* 路径 + DWA 跟踪），只有协商规则不同，所以共用一份文件。
+# 参数含义见 src/nav/multi/controllers.py 和 src/nav/controllers/dwa.py。
+
+# ---- DWA（与 dwa_default.yaml 的区别只有三个权重，选取过程见 docs/multi.md）----
+max_accel: 1.0
+max_dyaw: 3.0
+v_res: 0.05
+w_res: 0.1
+predict_time: 2.0
+dt: 0.1
+heading_gain: 0.5
+clearance_gain: 0.2
+velocity_gain: 1.0
+clearance_cap: 0.5
+safety_margin: 0.05
+
+# ---- 路径跟踪 ----
+lookahead: 3.0        # m，要大于 V_MAX * predict_time = 2 m
+plan_res: 0.1         # m
+plan_margin: 0.1      # m
+
+# ---- 预约式协商（先验选定，没有在多车场景上调过）----
+cell_size: 0.4        # m，一个格子刚好放得下一辆车（直径 0.4 m）
+reserve_dist: 2.5     # m
+
+# ---- 靠右约定（只有 mr_right 用）----
+right_dist: 2.5       # m
+right_angle: 0.6      # rad，约 34 度
