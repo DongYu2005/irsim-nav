@@ -1,0 +1,57 @@
+{
+  "scene_id": "mr_clutter4",
+  "scene_type": "multi",
+  "split": "test",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_multi_scenes.py",
+  "n_robots": 4,
+  "robots": [
+    {
+      "start": [
+        3.0,
+        3.0,
+        0.785398
+      ],
+      "goal": [
+        17.0,
+        17.0
+      ]
+    },
+    {
+      "start": [
+        17.0,
+        17.0,
+        -2.356194
+      ],
+      "goal": [
+        3.0,
+        3.0
+      ]
+    },
+    {
+      "start": [
+        3.0,
+        17.0,
+        -0.785398
+      ],
+      "goal": [
+        17.0,
+        3.0
+      ]
+    },
+    {
+      "start": [
+        17.0,
+        3.0,
+        2.356194
+      ],
+      "goal": [
+        3.0,
+        17.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "五个障碍，四车从四个角对角互换。"
+}

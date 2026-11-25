@@ -139,6 +139,11 @@ class DWAController(Controller):
         for nb in obs.neighbors:
             d_nb = np.hypot(xy[..., 0] - nb.pose.x, xy[..., 1] - nb.pose.y) - nb.radius
             dist = np.minimum(dist, d_nb)
+        extras = self.extra_discs(obs)
+        if extras is not None and len(extras):
+            ex = np.asarray(extras, dtype=float).reshape(-1, 3)
+            d_ex = np.hypot(xy[..., 0, None] - ex[:, 0], xy[..., 1, None] - ex[:, 1]) - ex[:, 2]   # [K, T, M]
+            dist = np.minimum(dist, d_ex.min(axis=2))
         clearance = dist.min(axis=1) - obs.radius - self.safety_margin
         valid = clearance > 0.0
 
@@ -147,7 +152,7 @@ class DWAController(Controller):
             return Action(0.0, 0.0)
 
         # 三项代价，各自归一化到 [0, 1]
-        gx, gy = obs.goal
+        gx, gy = self.goal_for(obs)
         err = np.arctan2(gy - xy[:, -1, 1], gx - xy[:, -1, 0]) - th_end
         heading = np.abs(np.arctan2(np.sin(err), np.cos(err))) / math.pi
         clear_cost = 1.0 - np.minimum(clearance, self.clearance_cap) / self.clearance_cap
@@ -170,3 +175,14 @@ class DWAController(Controller):
 
     def debug(self) -> dict:
         return self._debug
+
+    # ------------------------------------------------------------------ #
+    # 给子类留的两个钩子（多车扩展用，见 nav.multi）。基础 DWA 不改变行为。
+    # ------------------------------------------------------------------ #
+    def goal_for(self, obs: Observation) -> tuple[float, float]:
+        """朝向代价瞄准的点。默认是最终目标；路径跟踪时换成路径上的前视点。"""
+        return obs.goal
+
+    def extra_discs(self, obs: Observation):
+        """额外的圆形禁入区，形状 [M, 3] 的 (x, y, 半径)，当成障碍处理。默认没有。"""
+        return None
