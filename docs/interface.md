@@ -1,6 +1,6 @@
 # 接口约定
 
-> **这是组员之间的合同。** 定稿后（11/28）改动必须先开 Issue 跟东格商量，不能直接改。
+> **这是组员之间的合同。** 2026-11-24 定稿（v1）。之后改动必须先开 Issue 跟东格商量，不能直接改。
 > 代码里对应的定义在 `src/nav/types.py`、`src/nav/geometry.py`、`src/nav/controllers/base.py`，
 > `tests/test_schema.py` 会检查 CSV 列和轨迹字段没有被悄悄改掉。
 
@@ -116,7 +116,8 @@ class NeighborInfo:          # 只有多车场景才会出现
     pose: Pose
     velocity: tuple[float, float]   # 该车当前的 (v, ω)
     radius: float
-    message: dict                   # 该车上一步广播的消息，协商时用
+    message: dict                   # 该车上一步广播的消息，协商时用；已结束的车是 {}
+    status: str = "running"         # running | arrived | collided：该车还在跑 / 已到达停住 / 已撞停
 
 @dataclass(frozen=True)
 class Observation:
@@ -221,6 +222,9 @@ class Controller(ABC):
 - **感知半径** `sensing_radius` 由实验配置给出，`None` 表示不限。邻居按圆心距离筛选（≤ 半径算看得到），
   已经结束的车仍然会出现在邻居列表里（它还占着位置）。
 - **消息有一步延迟**：t 时刻看到的是邻居在 t−1 时刻广播的消息；第 0 步和已结束的车，消息是 `{}`。
+- **邻居状态** `NeighborInfo.status`：`running`（还在跑）、`arrived`（已到达，停在原地）、`collided`（已撞停）。
+  它和位姿、速度一样是当前时刻的量，没有延迟：邻居在上一步结束时到达，这一步就能看到 `arrived`。
+  协商时用它区分"对方停着是在让行"还是"对方已经不会再动了"。
 
 ---
 
@@ -247,7 +251,8 @@ class Controller(ABC):
 | `path_length` | 位置序列逐段长度之和（米） |
 | `completion_time` | 只有成功时才填，等于 `sim_time` |
 | `astar_length` | 来自 meta.json；没有时为空 |
-| `min_clearance` | 全程到**静态障碍**（含边界墙）的最小距离减去车半径。碰撞时 ≤ 0。不考虑其他车 |
+| `min_clearance` | 全程到**静态障碍**（含边界墙）的最小距离减去车半径。撞上障碍时 ≤ 0。不考虑其他车 |
+| `min_robot_clearance` | 全程到**其他车**的最小间距（圆心距减去两个半径，即车体表面到表面）。车撞车时 ≤ 0。统计的是这辆车结束之前的时段，对象包括已经结束、停在原地的车，与感知半径无关。单车时为空 |
 | `decision_ms_mean`、`decision_ms_p95`、`decision_ms_max` | 每步 `act()` 耗时的均值、95 分位、最大值（毫秒） |
 | `n_clipped` | 动作被裁剪的步数 |
 | `traj_file` | 轨迹文件相对 `runs.csv` 所在目录的路径，例如 `traj/e0003_dwa_random_demo_0.npz` |

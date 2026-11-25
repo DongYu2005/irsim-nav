@@ -85,3 +85,79 @@ def test_finished_robot_stays_as_obstacle(make_scene):
     assert r1.end_reason == "collision" and r1.collision_with == "robot"
     assert math.isclose(r0.traj["x"][-1], 9.75, abs_tol=1e-6)    # 到达后停在原地，没有被继续驱动
     assert r1.traj["x"][-1] < r0.traj["x"][-1]
+
+
+class _StraightWatcher(Controller):
+    """一直以 1 m/s 直行，并记下每步看到的邻居状态。"""
+
+    name = "_straight_watcher"
+    seen: dict[int, list] = {}
+
+    def reset(self, scene, robot_id):
+        self.robot_id = robot_id
+        _StraightWatcher.seen[robot_id] = []
+
+    def act(self, obs):
+        _StraightWatcher.seen[self.robot_id].append({n.robot_id: n.status for n in obs.neighbors})
+        return Action(1.0, 0.0)
+
+
+def test_neighbor_status_arrived(make_scene, monkeypatch):
+    monkeypatch.setitem(REGISTRY, _StraightWatcher.name, _StraightWatcher)
+    # 0 号车走 3 步就到达；1 号车在另一条车道上一直看着它
+    scene = make_scene(
+        "status_arrived", [],
+        [
+            {"start": [9.45, 10.0, 0.0], "goal": [10.0, 10.0]},
+            {"start": [2.0, 15.0, 0.0], "goal": [18.0, 15.0]},
+        ],
+    )
+    r0, r1 = run_episode(scene, "_straight_watcher", max_time=0.6)
+    assert r0.end_reason == "success" and r0.steps == 3
+    # 邻居状态没有延迟：0 号车在第 3 步结束时到达，1 号车第 4 次观测就看到 arrived
+    assert [s[0] for s in _StraightWatcher.seen[1]] == ["running"] * 3 + ["arrived"] * 3
+    assert all(s[1] == "running" for s in _StraightWatcher.seen[0])
+
+
+def test_neighbor_status_collided(make_scene, monkeypatch):
+    monkeypatch.setitem(REGISTRY, _StraightWatcher.name, _StraightWatcher)
+    # 0 号车直行撞上右边界墙（第 4 步车体越过 x = 20）；1 号车离得很远
+    scene = make_scene(
+        "status_collided", [],
+        [
+            {"start": [19.45, 5.0, 0.0], "goal": [2.0, 5.0]},
+            {"start": [2.0, 15.0, 0.0], "goal": [18.0, 15.0]},
+        ],
+    )
+    r0, r1 = run_episode(scene, "_straight_watcher", max_time=0.6)
+    assert r0.end_reason == "collision" and r0.collision_with == "obstacle" and r0.steps == 4
+    assert [s[0] for s in _StraightWatcher.seen[1]] == ["running"] * 4 + ["collided"] * 2
+
+
+def test_min_robot_clearance(make_scene, monkeypatch):
+    monkeypatch.setitem(REGISTRY, _Recorder.name, _Recorder)
+    # 三辆车原地不动：0-1 相距 3 m，1-2 相距 7 m，0-2 相距 10 m；间距 = 圆心距 − 两个半径
+    r0, r1, r2 = run_episode(make_scene("gaps", [], THREE), "_recorder", max_time=0.3)
+    assert math.isclose(r0.min_robot_clearance, 2.6, abs_tol=1e-9)
+    assert math.isclose(r1.min_robot_clearance, 2.6, abs_tol=1e-9)
+    assert math.isclose(r2.min_robot_clearance, 6.6, abs_tol=1e-9)
+    # 与感知半径无关：它是事后统计的真值，不是车"看到"的量
+    r0b, _, _ = run_episode(make_scene("gaps_blind", [], THREE), "_recorder", max_time=0.3, sensing_radius=1.0)
+    assert math.isclose(r0b.min_robot_clearance, 2.6, abs_tol=1e-9)
+
+    (solo,) = run_episode(make_scene("gaps_solo", [], THREE[:1], scene_type="random"), "_recorder", max_time=0.3)
+    assert solo.min_robot_clearance is None
+
+
+def test_min_robot_clearance_on_collision(make_scene):
+    scene = make_scene(
+        "gaps_crash", [],
+        [
+            {"start": [4.0, 10.0, 0.0], "goal": [12.0, 10.0]},
+            {"start": [12.0, 10.0, math.pi], "goal": [4.0, 10.0]},
+        ],
+    )
+    ra, rb = run_episode(scene, "goal_seeker")
+    assert ra.end_reason == rb.end_reason == "collision"
+    assert ra.min_robot_clearance <= 0.0 and rb.min_robot_clearance <= 0.0
+    assert math.isclose(ra.min_robot_clearance, rb.min_robot_clearance, abs_tol=1e-9)

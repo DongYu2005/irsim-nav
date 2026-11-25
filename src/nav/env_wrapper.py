@@ -42,6 +42,8 @@ from nav.types import (
 )
 
 _CLIP_TOL = 1e-9
+# 回合内部的结束原因 -> 邻居看到的状态（超时是所有剩余的车同时发生的，邻居看不到）
+_NEIGHBOR_STATUS = {None: "running", "success": "arrived", "collision": "collided"}
 
 
 @dataclass
@@ -56,6 +58,7 @@ class RobotResult:
     sim_time: float                 # 这辆车结束时的仿真时间
     path_length: float
     min_clearance: float            # 全程到静态障碍（含边界墙）的最小距离 − 车半径
+    min_robot_clearance: float | None   # 全程到其他车的最小间距（圆心距 − 两个半径）；单车时为 None
     decision_ms: np.ndarray         # 每步 act() 的耗时，长度 = steps
     n_clipped: int
     traj: dict[str, np.ndarray]     # TRAJ_FIELDS 里的各列，长度 = steps + 1（最后一行是终止位姿）
@@ -118,6 +121,7 @@ class NavEnv:
         self._rows: list[list[tuple]] = [[] for _ in range(n)]
         self._debug: list[list[dict]] = [[] for _ in range(n)]
         self._final_pose: list[tuple[float, float, float] | None] = [None] * n
+        self._min_robot_clearance = [math.inf] * n
         self.arrive_mismatch = 0        # 我们的到达判定与 IR-SIM 的 arrive 标志不一致的次数（交叉检查）
 
         self._terminate(first=True)     # 起点就在目标内或已经压到障碍的退化情况
@@ -208,6 +212,7 @@ class NavEnv:
                     velocity=self._velocity(j),
                     radius=self.radius,
                     message=copy.deepcopy(self._messages[j]),   # 深拷贝：车与车之间不共享内存
+                    status=_NEIGHBOR_STATUS.get(self._end_reason[j], "running"),
                 )
             )
         return Observation(
@@ -291,15 +296,18 @@ class NavEnv:
                 continue
             rb = self._env.robot_list[i]
             x, y, _ = poses[i]
+            gaps = [
+                math.hypot(x - poses[j][0], y - poses[j][1]) - 2 * self.radius
+                for j in range(self.n_robots) if j != i
+            ]
+            if gaps:        # 这辆车还在跑：把这一时刻与其他车（含已结束的）的间距计入全程最小值
+                self._min_robot_clearance[i] = min(self._min_robot_clearance[i], min(gaps))
 
             # 碰撞：IR-SIM 的标志 和 shapely 距离 双保险
             irsim_hit = bool(rb.collision) and not first
             irsim_roles = {getattr(o, "role", "obstacle") for o in getattr(rb, "collision_obj", [])} if irsim_hit else set()
             shp_obstacle = bool(d_obs[i] < 0.0)
-            shp_robot = any(
-                math.hypot(x - poses[j][0], y - poses[j][1]) - 2 * self.radius < 0.0
-                for j in range(self.n_robots) if j != i
-            )
+            shp_robot = any(g < 0.0 for g in gaps)
             shp_hit = shp_obstacle or shp_robot
             dist_goal = math.hypot(x - self._goals[i][0], y - self._goals[i][1])
             reached = dist_goal < GOAL_TOLERANCE
@@ -353,6 +361,7 @@ class NavEnv:
                     sim_time=round(self._end_step[i] * self.dt, 6),
                     path_length=float(np.hypot(*np.diff(xy, axis=0).T).sum()),
                     min_clearance=float((self.obstacles.distance(xy) - self.radius).min()),
+                    min_robot_clearance=self._min_robot_clearance[i] if self.n_robots > 1 else None,
                     decision_ms=arr[:-1, 8].copy(),
                     n_clipped=int(traj["clipped"].sum()),
                     traj=traj,
