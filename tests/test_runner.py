@@ -111,7 +111,7 @@ def test_method_resolution(root):
         resolve_methods([{"name": "no_such_method"}], root)
 
 
-@pytest.mark.parametrize("name", ["smoke", "main", "param", "multi_r2", "multi_r4", "multi_r8", "tune_dwa_multi"])
+@pytest.mark.parametrize("name", ["smoke", "main", "param", "multi_r2", "multi_r4", "multi_r8", "multi2_r2", "multi2_r4", "multi2_r8", "tune_dwa_multi"])
 def test_experiment_configs_parse(root, name):
     c, _ = load_config(root / "configs" / "experiments" / f"{name}.yaml")
     assert c["name"] == name and c["split"] in ("sample", "test", "tune")

@@ -43,6 +43,7 @@ def plan_path(
     prefer: float = 0.5,
     weight: float = 2.0,
     spacing: float = 0.1,
+    greedy: float = 1.0,
 ) -> np.ndarray | None:
     """从 start 到 goal 的一条避开静态障碍的路径。
 
@@ -53,6 +54,8 @@ def plan_path(
     prefer, weight : 净空（离障碍表面的距离 − radius）小于 prefer 的地方走起来更"贵"，
                      最多贵 (1 + weight) 倍。作用是让路径从门的中间穿过，而不是贴着门框。
     spacing        : 返回的路径点间距 [m]。
+    greedy         : 启发项的权重。1.0 是普通 A*；大于 1 时搜索的格子少得多（快），路径可能略长。
+                     回合中途重新规划时用 2.0，免得一次规划占掉几百毫秒。
 
     返回形状 [M, 2] 的路径点（第一个是 start，最后一个是 goal，沿路等间距）；
     找不到路时返回 None。8 连通，对角移动要求两侧的正交邻格都可通行（不抄墙角）。
@@ -74,7 +77,7 @@ def plan_path(
     best = np.full((nx, ny), np.inf)
     parent = np.full((nx, ny, 2), -1, dtype=np.int32)
     best[s] = 0.0
-    heap = [(math.hypot(s[0] - g[0], s[1] - g[1]), 0.0, s[0], s[1])]
+    heap = [(greedy * math.hypot(s[0] - g[0], s[1] - g[1]), 0.0, s[0], s[1])]
     found = False
     while heap:
         _, c, i, j = heapq.heappop(heap)
@@ -93,7 +96,7 @@ def plan_path(
             if nc < best[a, b] - 1e-12:
                 best[a, b] = nc
                 parent[a, b] = (i, j)
-                heapq.heappush(heap, (nc + math.hypot(a - g[0], b - g[1]), nc, a, b))
+                heapq.heappush(heap, (nc + greedy * math.hypot(a - g[0], b - g[1]), nc, a, b))
     if not found:
         return None
 

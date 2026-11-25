@@ -1,0 +1,24 @@
+# Multi-robot experiment, round 2, sensing radius = 8 m.
+# All 12 methods on both scene sets: scenes/multi (mr_*, 13 scenes) and scenes/multi2 (m2_*, 10 held-out scenes).
+#   python scripts/run_batch.py --config configs/experiments/multi2_r8.yaml
+#   python -m nav.multi.report results/multi2_r2 results/multi2_r4 results/multi2_r8 --prefix m2_
+name: multi2_r8
+scenes: ["scenes/multi/*.yaml", "scenes/multi2/*.yaml"]
+split: test
+methods:
+  - {name: mr_naive}
+  - {name: mr_right}
+  - {name: mr_prio_id}
+  - {name: mr_prio_dist}
+  - {name: mr_fcfs}
+  - {name: mr_fcfs_cell}
+  - {name: mr_fcfs_nolock}
+  - {name: mr_prio_id2}
+  - {name: mr_prio_dist2}
+  - {name: mr_fcfs2}
+  - {name: mr_fcfs_ext}
+  - {name: mr_fcfs_yield}
+sensing_radius: 8.0
+max_time: 120
+workers: 8
+save_traj: false
