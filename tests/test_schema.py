@@ -26,6 +26,7 @@ EXPECTED_COLUMNS = [
     "completion_time",
     "astar_length",
     "min_clearance",
+    "min_robot_clearance",
     "decision_ms_mean", "decision_ms_p95", "decision_ms_max",
     "n_clipped",
     "traj_file",
@@ -65,6 +66,7 @@ def test_written_files_follow_contract(root, tmp_path):
     assert row["end_reason"] == "success" and row["success"] == "1"
     assert row["completion_time"] == row["sim_time"]
     assert row["sensing_radius"] == "" and row["collision_with"] == ""
+    assert row["min_robot_clearance"] == ""          # 单车：没有其他车
     assert row["traj_file"] == f"traj/{row['run_id']}_0.npz"
 
     traj = np.load(csv_path.parent / row["traj_file"])
