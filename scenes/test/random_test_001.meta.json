@@ -1,0 +1,24 @@
+{
+  "scene_id": "random_test_001",
+  "scene_type": "random",
+  "split": "test",
+  "seed": 1,
+  "generator": "nav.scenes.generator@5e8a2ec",
+  "n_robots": 1,
+  "robots": [
+    {
+      "start": [
+        1.996,
+        2.836,
+        1.91
+      ],
+      "goal": [
+        17.523,
+        16.469
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": 21.936,
+  "notes": "随机障碍 11 个（圆和矩形），起点左下、终点右上，直线路径至少被一个障碍挡住。"
+}

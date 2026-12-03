@@ -1,0 +1,24 @@
+{
+  "scene_id": "u_shape_tune_1001",
+  "scene_type": "u_shape",
+  "split": "tune",
+  "seed": 1001,
+  "generator": "nav.scenes.generator@5e8a2ec",
+  "n_robots": 1,
+  "robots": [
+    {
+      "start": [
+        8.872,
+        3.291,
+        -2.666
+      ],
+      "goal": [
+        10.008,
+        17.636
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": 16.412,
+  "notes": "U 形陷阱：开口宽 3.93 m，深 2.55 m，墙厚 0.3 m，轴线相对起终点连线转 +8.7°，开口朝起点；另有 1 个小圆障碍。"
+}

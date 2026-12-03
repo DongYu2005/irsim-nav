@@ -1,0 +1,24 @@
+{
+  "scene_id": "narrow_tune_1002",
+  "scene_type": "narrow",
+  "split": "tune",
+  "seed": 1002,
+  "generator": "nav.scenes.generator@5e8a2ec",
+  "n_robots": 1,
+  "robots": [
+    {
+      "start": [
+        18.16,
+        4.636,
+        0.522
+      ],
+      "goal": [
+        2.49,
+        14.9
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": 20.845,
+  "notes": "狭窄通道：竖墙在 x = 10.99，墙厚 0.36 m，门宽 1.14 m，中心在 y = 13.28。"
+}

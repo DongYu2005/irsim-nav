@@ -1,0 +1,35 @@
+{
+  "scene_id": "mr_door_wide",
+  "scene_type": "multi",
+  "split": "test",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_multi_scenes.py",
+  "n_robots": 2,
+  "robots": [
+    {
+      "start": [
+        6.0,
+        10.0,
+        0.0
+      ],
+      "goal": [
+        14.0,
+        10.0
+      ]
+    },
+    {
+      "start": [
+        14.0,
+        10.0,
+        3.141593
+      ],
+      "goal": [
+        6.0,
+        10.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "宽 1.2 m 的门，两车互换。"
+}

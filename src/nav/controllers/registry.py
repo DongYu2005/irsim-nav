@@ -10,11 +10,13 @@ from nav.controllers.apf import APFController
 from nav.controllers.base import Controller
 from nav.controllers.dwa import DWAController
 from nav.controllers.goal_seeker import GoalSeeker
+from nav.multi.controllers import MULTI_CONTROLLERS
 
 REGISTRY: dict[str, type[Controller]] = {
     GoalSeeker.name: GoalSeeker,
     DWAController.name: DWAController,
     APFController.name: APFController,
+    **{c.name: c for c in MULTI_CONTROLLERS},      # 多车扩展：mr_naive / mr_right / mr_prio_id / mr_fcfs / mr_prio_dist
 }
 
 
@@ -47,6 +49,10 @@ def load_method_params(
             raise FileNotFoundError(f"找不到参数文件 {path}")
     else:
         path = root / "configs" / "methods" / f"{name}_default.yaml"
+        if not path.is_file():      # 一族方法共用一份参数文件时，由类属性 default_params_file 指明
+            alt = getattr(REGISTRY.get(name), "default_params_file", None)
+            if alt:
+                path = root / alt
     params: dict[str, Any] = {}
     if path.is_file():
         with path.open("r", encoding="utf-8") as f:

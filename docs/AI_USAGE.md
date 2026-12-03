@@ -38,6 +38,21 @@ random_demo 上超时一事，AI 按任务书的要求先停下来问了我，�
 
 ---
 
+## 2026-11-21　场景生成器、可行性检查、调参集 / 测试集、示例动图（浩文，Claude Code）
+
+**让 AI 做了什么**：
+
+- 实现 `src/nav/scenes/generator.py`（三类场景的采样规则写在 `generate()` 的 docstring 里）和 `src/nav/scenes/feasibility.py`；
+- 新增 `scripts/make_scenes.py`，生成 `scenes/test/`（3 类 × 10，种子 0~9）和 `scenes/tune/`（3 类 × 5，种子 1000~1004），以及每个集合的 `overview.png`；
+- 用 `feasibility.check` 复核 `scenes/sample/` 三个单车样例的 `astar_length`；
+- 录制 `docs/media/` 下的示例动图（Issue #9）。
+
+**我做了哪些检查和修改**：
+
+（浩文填写：逐张看过预览图？场景难度是否合适？）
+
+---
+
 ## 2026-11-30　基础 APF 实现（津宁，QoderCN）
 
 **让 AI 做了什么**：根据接口文档和默认公式实现 `APFController` 的引力、静态障碍与邻居斥力、动作映射、限幅和调试信息；补充公式级测试，并运行 APF 测试、三个单车样例和完整测试集。

@@ -1,0 +1,46 @@
+{
+  "scene_id": "mr_door_queue3",
+  "scene_type": "multi",
+  "split": "test",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_multi_scenes.py",
+  "n_robots": 3,
+  "robots": [
+    {
+      "start": [
+        6.0,
+        10.0,
+        0.0
+      ],
+      "goal": [
+        15.0,
+        11.0
+      ]
+    },
+    {
+      "start": [
+        4.0,
+        10.0,
+        0.0
+      ],
+      "goal": [
+        15.0,
+        9.0
+      ]
+    },
+    {
+      "start": [
+        14.0,
+        10.0,
+        3.141593
+      ],
+      "goal": [
+        5.0,
+        10.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "宽 0.8 m 的门，左边两辆、右边一辆。"
+}
