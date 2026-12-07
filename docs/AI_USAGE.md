@@ -53,6 +53,19 @@ random_demo 上超时一事，AI 按任务书的要求先停下来问了我，�
 
 ---
 
+## 2026-11-25　演示视频素材工具（浩文，Claude Code）
+
+**让 AI 做了什么**：
+
+- 新增 `src/nav/video.py` 和 `scripts/make_clip.py`：从 `results/<exp>/` 的 runs.csv 和轨迹回放，导出同一场景多个方法并排、按仿真时间同步的动画（mp4 / gif），`--list` 列出各场景各方法的结果用来挑素材；
+- 新增 `tests/test_video.py`（用 `results/sample` 测试）和 `docs/video.md`（Issue #13 的分镜和生成步骤）。
+
+**我做了哪些检查和修改**：
+
+（浩文填写）
+
+---
+
 <!-- 模板：复制下面这段往后加
 
 ## YYYY-MM-DD　做了什么（谁，用的什么工具）
