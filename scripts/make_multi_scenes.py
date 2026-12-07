@@ -2,7 +2,10 @@
 
     python scripts/make_multi_scenes.py
 
-这些场景只用来评测，split=test。协议的开发和调试只用了 scenes/sample/ 下的两个多车样例。
+两批场景，都只用来评测，split=test：
+- scenes/multi/（mr_*，13 个）：第一轮协议定下来之后生成。其中 mr_corridor2m、mr_corridor4m、mr_circle8
+  三个在第二轮被当成了开发场景（针对它们加了预约延伸和主动让路）。
+- scenes/multi2/（m2_*，10 个）：第二轮的改动冻结之后生成，第二轮的结论以这一批为准。
 """
 from __future__ import annotations
 
@@ -76,6 +79,22 @@ SCENES = [
 ]
 
 
+TWO_DOORS = [rect(10.0, 2.8, 0.4, 5.6), rect(10.0, 10.0, 0.4, 7.2), rect(10.0, 17.2, 0.4, 5.6)]     # 门在 y = 6 和 y = 14
+
+SCENES2 = [
+    ("m2_corridor3m", corridor(3.0), swap((5, 10), (15, 10)), "长 3 m、宽 0.8 m 的走廊，两车对向。"),
+    ("m2_corridor6m", corridor(6.0), swap((4, 10), (16, 10)), "长 6 m、宽 0.8 m 的走廊，两车对向。"),
+    ("m2_corridor3m_3", corridor(3.0), [{"start": [5, 10, 0], "goal": [15, 11]}, {"start": [3, 10, 0], "goal": [15, 9]}, {"start": [15, 10, PI], "goal": [5, 10]}], "长 3 m 的走廊，左边两辆、右边一辆。"),
+    ("m2_circle5", [], ring(5, 6.0), "五车对穿，圆半径 6 m。"),
+    ("m2_circle7", [], ring(7, 6.5), "七车对穿，圆半径 6.5 m。"),
+    ("m2_circle10", [], ring(10, 7.5), "十车对穿，圆半径 7.5 m。"),
+    ("m2_door_offset", door_wall(0.8, y=13.0), swap((6, 8), (14, 8)), "宽 0.8 m 的门在 y = 13，两车从 y = 8 出发互换，都要绕到门口。"),
+    ("m2_two_doors", TWO_DOORS, swap((6, 6), (14, 6)) + swap((6, 14), (14, 14)), "一堵墙上两扇宽 0.8 m 的门，每扇门前各有两车互换。"),
+    ("m2_cross4", [], [{"start": [4, 8, 0], "goal": [16, 8]}, {"start": [16, 12, PI], "goal": [4, 12]}, {"start": [8, 4, PI / 2], "goal": [8, 16]}, {"start": [12, 16, -PI / 2], "goal": [12, 4]}], "空旷场地，四车两两交叉（井字形）。"),
+    ("m2_clutter6", CLUTTER, ring(6, 7.5), "五个障碍，六车对穿，圆半径 7.5 m。"),
+]
+
+
 def check(scene_id: str, obstacles: list[dict], robots: list[dict]) -> None:
     bounds = (0.0, 0.0, WORLD_SIZE, WORLD_SIZE)
     omap = ObstacleMap([*obstacles, boundary_shape(bounds)], bounds)
@@ -89,12 +108,13 @@ def check(scene_id: str, obstacles: list[dict], robots: list[dict]) -> None:
 
 
 def main() -> None:
-    out_dir = repo_root(Path(__file__)) / "scenes" / "multi"
-    for scene_id, obstacles, robots, notes in SCENES:
-        check(scene_id, obstacles, robots)
-        world = make_world_yaml(obstacles, robots)
-        write_scene(out_dir, scene_id, world, scene_type="multi", split="test", seed=0, generator=GENERATOR, feasible=True, notes=notes)
-        print(f"{scene_id}: {len(robots)} 辆车，{len(obstacles)} 个障碍")
+    root = repo_root(Path(__file__)) / "scenes"
+    for folder, scenes in (("multi", SCENES), ("multi2", SCENES2)):
+        for scene_id, obstacles, robots, notes in scenes:
+            check(scene_id, obstacles, robots)
+            world = make_world_yaml(obstacles, robots)
+            write_scene(root / folder, scene_id, world, scene_type="multi", split="test", seed=0, generator=GENERATOR, feasible=True, notes=notes)
+            print(f"{folder}/{scene_id}: {len(robots)} 辆车，{len(obstacles)} 个障碍")
 
 
 if __name__ == "__main__":

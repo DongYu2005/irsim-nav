@@ -1,0 +1,57 @@
+{
+  "scene_id": "m2_two_doors",
+  "scene_type": "multi",
+  "split": "test",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_multi_scenes.py",
+  "n_robots": 4,
+  "robots": [
+    {
+      "start": [
+        6.0,
+        6.0,
+        0.0
+      ],
+      "goal": [
+        14.0,
+        6.0
+      ]
+    },
+    {
+      "start": [
+        14.0,
+        6.0,
+        3.141593
+      ],
+      "goal": [
+        6.0,
+        6.0
+      ]
+    },
+    {
+      "start": [
+        6.0,
+        14.0,
+        0.0
+      ],
+      "goal": [
+        14.0,
+        14.0
+      ]
+    },
+    {
+      "start": [
+        14.0,
+        14.0,
+        3.141593
+      ],
+      "goal": [
+        6.0,
+        14.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "一堵墙上两扇宽 0.8 m 的门，每扇门前各有两车互换。"
+}

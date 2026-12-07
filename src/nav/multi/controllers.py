@@ -30,6 +30,19 @@
    于是它会在冲突区外停下等，或者绕开。它自己的声明保留，相当于排队。
 4. 赢家什么都不用做；它通过之后不再声明那些格子，输的一方自然放行。
 
+第二轮加的两个机制（方法名带 2 的启用，原来的方法不变，方便对照）
+----
+- 预约延伸（extend_narrow）：预约范围的末端如果落在"窄处"（路径点离障碍不到 narrow_dist，
+  两辆车没法错车的地方），就一直延伸到窄处的出口再多 0.5 m。于是一条走廊会被当成一个整体来抢，
+  而不是两辆车各自进去之后才发现对方。
+- 主动让路（active_yield）：让行的车如果正压在赢家声明的格子上，就在周围 yield_reach 米内
+  找最近的一块空地（不在任何赢家的格子里、不贴障碍、不贴别的车、直线可达）挪过去，
+  而不是停在赢家的路上。挪开之后车已经不在原来的路径上了，所以不在让路、并且离路径超过
+  0.4 m 时，从当前位置重新规划一次（每秒最多一次）。
+
+    mr_prio_id2 / mr_prio_dist2 / mr_fcfs2   两个机制都启用
+    mr_fcfs_ext / mr_fcfs_yield              只启用其中一个（看各自的贡献）
+
 所有信息都来自 obs：自己的位姿、静态障碍、感知半径内邻居的位姿 / 状态 / 上一步的广播。
 全局路径只用静态障碍规划，不知道其他车的目标。
 """
@@ -64,12 +77,16 @@ class PathDWA(DWAController):
     reserve_dist : 预约路径前方多远的格子 [m]。
     right_dist, right_angle : 只有 mr_right 用。前方 right_dist 米内有车时，
                    把前视点绕自己向右转 right_angle 弧度。
+    narrow_dist  : 路径点离障碍表面不到这么远就算"窄处" [m]（只有启用预约延伸的方法用）。
+    yield_reach  : 主动让路时在多大范围内找空地 [m]（只有启用主动让路的方法用）。
     """
 
     name = "mr_naive"
     default_params_file = "configs/methods/dwa_multi.yaml"
     strategy: str | None = None         # None | "id" | "dist" | "ticket" | "cell_time"
     sticky: bool = True                 # 预约的胜负是否加锁（见模块说明）
+    extend_narrow: bool = False         # 预约是否延伸到窄处的出口
+    active_yield: bool = False          # 让行时是否主动挪出赢家的格子
     use_right_rule: bool = False
 
     def __init__(
@@ -82,6 +99,8 @@ class PathDWA(DWAController):
         reserve_dist: float,
         right_dist: float,
         right_angle: float,
+        narrow_dist: float,
+        yield_reach: float,
         **dwa_params,
     ):
         super().__init__(**dwa_params)
@@ -89,11 +108,15 @@ class PathDWA(DWAController):
             lookahead=float(lookahead), plan_res=float(plan_res), plan_margin=float(plan_margin),
             cell_size=float(cell_size), reserve_dist=float(reserve_dist),
             right_dist=float(right_dist), right_angle=float(right_angle),
+            narrow_dist=float(narrow_dist), yield_reach=float(yield_reach),
         )
         self.params.update(extra)
         for k, v in extra.items():
             setattr(self, k, v)
         self.robot_id = 0
+        self._last_replan = 0.0
+        self._was_evading = False
+        self._narrow = np.zeros(1, dtype=bool)
         self.path = np.zeros((1, 2))
         self.idx = 0
         self.planned = False
@@ -111,23 +134,31 @@ class PathDWA(DWAController):
         super().reset(scene, robot_id)
         self.robot_id = robot_id
         spec = scene.robots[robot_id]           # 只用自己的起点和目标
-        start, goal = spec.start[:2], spec.goal
-        path = None
-        for margin in (self.plan_margin, self.safety_margin):       # 窄门处余量太大可能找不到路，放宽一次
-            path = plan_path(scene.obstacles, start, goal, scene.robot_radius, margin=margin, res=self.plan_res, spacing=_SPACING)
-            if path is not None:
-                break
-        self.planned = path is not None
-        if path is None:                         # 实在找不到就退化成直线，交给 DWA
-            path = resample(np.array([start, goal], dtype=float), _SPACING)
-        self.path = path
-        self.idx = 0
+        self.planned = self._plan(scene.obstacles, spec.start[:2], spec.goal, scene.robot_radius)
+        self._last_replan = 0.0
+        self._was_evading = False
         self._claim_t = {}
         self._prev_keys = {}
         self._order = {}
         self._ticket = 0.0
         self._msg = {}
         self._nego = {}
+
+    def _plan(self, obstacles, start, goal, radius: float, fallback: bool = True, greedy: float = 1.0) -> bool:
+        """规划（或重新规划）全局路径。成功返回 True；失败时 fallback=True 退化成直线，否则保留原路径。"""
+        path = None
+        for margin in (self.plan_margin, self.safety_margin):       # 窄门处余量太大可能找不到路，放宽一次
+            path = plan_path(obstacles, start, goal, radius, margin=margin, res=self.plan_res, spacing=_SPACING, greedy=greedy)
+            if path is not None:
+                break
+        if path is None:
+            if not fallback:
+                return False
+            path = resample(np.array([start, goal], dtype=float), _SPACING)     # 交给 DWA
+        self.path = path
+        self._narrow = obstacles.distance(path) < self.narrow_dist
+        self.idx = 0
+        return True
 
     # ------------------------------------------------------------------ #
     # 路径跟踪
@@ -172,8 +203,13 @@ class PathDWA(DWAController):
     # ------------------------------------------------------------------ #
     def _intent(self, obs: Observation, pos: np.ndarray) -> dict[tuple[int, int], float]:
         """自己接下来要经过的格子 -> 沿路径到它的距离。按车体宽度扫过去，不只是路径中心线。"""
-        n = int(round(self.reserve_dist / _SPACING))
-        pts = np.vstack([pos[None, :], self.path[self.idx:self.idx + n + 1]])
+        last = len(self.path) - 1
+        end = min(last, self.idx + int(round(self.reserve_dist / _SPACING)))
+        if self.extend_narrow and self._narrow[end]:
+            while end < last and self._narrow[end]:         # 一直延伸到窄处的出口
+                end += 1
+            end = min(last, end + 5)
+        pts = np.vstack([pos[None, :], self.path[self.idx:end + 1]])
         r, cs = obs.radius, self.cell_size
         cells: dict[tuple[int, int], float] = {}
         for k, (x, y) in enumerate(pts):
@@ -233,11 +269,45 @@ class PathDWA(DWAController):
         # 已经压着的格子不算禁入，否则车会被自己脚下的格子卡死
         gap = np.hypot(discs[:, 0] - pos[0], discs[:, 1] - pos[1]) - rad - obs.radius - self.safety_margin
         self._extras = discs[gap > 1e-6]
+        if self.active_yield and (gap <= 1e-6).any():       # 正压在赢家的格子上：挪开
+            spot = self._free_spot(obs, pos, discs)
+            if spot is not None:
+                self._carrot = spot
+                self._extras = None             # 正在往外挪：禁入格不再当障碍，否则会被周围的格子围死在原地
+                self._nego["evade"] = True
+
+    def _free_spot(self, obs: Observation, pos: np.ndarray, discs: np.ndarray) -> tuple[float, float] | None:
+        """周围最近的一块可以等的空地；找不到返回 None。候选点按"由近到远、固定的角度顺序"排，结果确定。"""
+        radii = np.arange(0.4, self.yield_reach + 1e-9, 0.4)
+        angles = obs.pose.theta + np.arange(16) * (2 * math.pi / 16)
+        cand = np.array([[pos[0] + r * math.cos(a), pos[1] + r * math.sin(a)] for r in radii for a in angles])
+        r_me = obs.radius
+        ok = obs.obstacles.distance(cand) >= r_me + 0.1
+        d_disc = np.hypot(cand[:, 0, None] - discs[:, 0], cand[:, 1, None] - discs[:, 1]) - discs[:, 2]
+        ok &= d_disc.min(axis=1) >= r_me + 0.1
+        for nb in obs.neighbors:
+            ok &= np.hypot(cand[:, 0] - nb.pose.x, cand[:, 1] - nb.pose.y) >= r_me + nb.radius + 0.2
+        idx = np.flatnonzero(ok)
+        if len(idx) == 0:
+            return None
+        ts = np.linspace(0.0, 1.0, 8)[None, :, None]
+        seg = pos[None, None, :] + ts * (cand[idx][:, None, :] - pos[None, None, :])
+        los = obs.obstacles.distance(seg.reshape(-1, 2)).reshape(len(idx), 8).min(axis=1) > r_me + self.safety_margin
+        idx = idx[los]
+        if len(idx) == 0:
+            return None
+        k = idx[0]                              # cand 已经按半径从小到大排好
+        return float(cand[k, 0]), float(cand[k, 1])
 
     # ------------------------------------------------------------------ #
     def act(self, obs: Observation) -> Action:
         pos = np.array([obs.pose.x, obs.pose.y])
         self._advance(pos)
+        if self.active_yield and not self._was_evading and obs.t - self._last_replan >= 1.0:
+            off = math.hypot(self.path[self.idx, 0] - pos[0], self.path[self.idx, 1] - pos[1])
+            if off > 0.4:                       # 让路之后离原路径远了：从当前位置重新规划
+                self._last_replan = obs.t
+                self._plan(obs.obstacles, pos, obs.goal, obs.radius, fallback=False, greedy=2.0)
         self._extras, self._nego = None, {}
         carrot = self._pick_carrot(obs, pos)
         if self.use_right_rule:
@@ -245,6 +315,7 @@ class PathDWA(DWAController):
         self._carrot = carrot
         if self.strategy is not None:
             self._negotiate(obs, pos)
+        self._was_evading = bool(self._nego.get("evade"))
         return super().act(obs)
 
     def goal_for(self, obs: Observation) -> tuple[float, float]:
@@ -302,4 +373,45 @@ class FcfsNoLockDWA(FcfsCellDWA):
     sticky = False
 
 
-MULTI_CONTROLLERS = (PathDWA, RightRuleDWA, PriorityIdDWA, PriorityDistDWA, FcfsDWA, FcfsCellDWA, FcfsNoLockDWA)
+class PriorityIdDWA2(PriorityIdDWA):
+    """固定优先级 + 预约延伸 + 主动让路。"""
+
+    name = "mr_prio_id2"
+    extend_narrow = True
+    active_yield = True
+
+
+class PriorityDistDWA2(PriorityDistDWA):
+    """距离优先 + 预约延伸 + 主动让路。"""
+
+    name = "mr_prio_dist2"
+    extend_narrow = True
+    active_yield = True
+
+
+class FcfsDWA2(FcfsDWA):
+    """先到先得（取号）+ 预约延伸 + 主动让路。"""
+
+    name = "mr_fcfs2"
+    extend_narrow = True
+    active_yield = True
+
+
+class FcfsExtDWA(FcfsDWA):
+    """对照组：先到先得（取号）+ 只有预约延伸。"""
+
+    name = "mr_fcfs_ext"
+    extend_narrow = True
+
+
+class FcfsYieldDWA(FcfsDWA):
+    """对照组：先到先得（取号）+ 只有主动让路。"""
+
+    name = "mr_fcfs_yield"
+    active_yield = True
+
+
+MULTI_CONTROLLERS = (
+    PathDWA, RightRuleDWA, PriorityIdDWA, PriorityDistDWA, FcfsDWA, FcfsCellDWA, FcfsNoLockDWA,
+    PriorityIdDWA2, PriorityDistDWA2, FcfsDWA2, FcfsExtDWA, FcfsYieldDWA,
+)

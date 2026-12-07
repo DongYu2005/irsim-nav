@@ -27,3 +27,7 @@ reserve_dist: 2.5     # m
 # ---- 靠右约定（只有 mr_right 用）----
 right_dist: 2.5       # m
 right_angle: 0.6      # rad，约 34 度
+
+# ---- 第二轮加的两个机制（只有方法名带 2 / _ext / _yield 的用；先验选定）----
+narrow_dist: 0.6      # m，路径点离障碍不到这么远算"窄处"（两辆车错不开）
+yield_reach: 1.6      # m，主动让路时找空地的范围

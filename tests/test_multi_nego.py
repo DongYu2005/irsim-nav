@@ -12,7 +12,8 @@ from nav.multi.report import summarize
 from nav.runner import run_batch, run_episode
 from nav.scene_io import load_scene
 
-NAMES = ["mr_naive", "mr_right", "mr_prio_id", "mr_prio_dist", "mr_fcfs", "mr_fcfs_cell", "mr_fcfs_nolock"]
+NAMES = ["mr_naive", "mr_right", "mr_prio_id", "mr_prio_dist", "mr_fcfs", "mr_fcfs_cell", "mr_fcfs_nolock",
+         "mr_prio_id2", "mr_prio_dist2", "mr_fcfs2", "mr_fcfs_ext", "mr_fcfs_yield"]
 DOOR_SWAP = SAMPLE_DIR / "multi_door_swap.yaml"
 
 
@@ -99,3 +100,29 @@ def test_report_summary(root, tmp_path):
     assert list(table.columns) == ["sensing_radius", "all_ok", "robots_ok", "collided", "timeout", "makespan", "min_gap"]
     assert table.loc["mr_naive", "all_ok"] == "0/1" and table.loc["mr_naive", "timeout"] == 2
     assert table.loc["mr_prio_id", "all_ok"] == "1/1" and table.loc["mr_prio_id", "robots_ok"] == "2/2"
+
+
+def test_claim_extends_through_the_corridor(root):
+    """预约延伸：预约范围的末端落在走廊里时，声明一直延伸到走廊出口之外。"""
+    from nav.types import Observation, Pose
+
+    scene = load_scene(root / "scenes" / "multi" / "mr_corridor4m.yaml")        # 走廊在 x ∈ [8, 12]
+    spec = scene.robots[0]                                                      # 从 (5, 10) 向右
+    params = load_method_params("mr_fcfs")
+    obs = Observation(t=0.0, robot_id=0, pose=Pose(6.0, 10.0, 0.0), velocity=(0.0, 0.0), goal=spec.goal,
+                      radius=scene.robot_radius, obstacles=scene.obstacles, neighbors=())
+    reach = {}
+    for name in ("mr_fcfs", "mr_fcfs_ext"):
+        c = REGISTRY[name](**params)
+        c.reset(scene, 0)
+        c.act(obs)                                                              # 车在 x = 6，离走廊入口 2 m
+        reach[name] = max((cell[0] + 1) * c.cell_size for cell in c._intent(obs, np.array([6.0, 10.0])))
+    assert reach["mr_fcfs"] < 9.5                 # 不延伸：只声明到前方 2.5 m，够不到走廊中段
+    assert reach["mr_fcfs_ext"] > 12.0            # 延伸：整条走廊都声明了
+
+
+def test_active_yield_solves_door_swap_and_moves_aside():
+    results = run_episode(DOOR_SWAP, "mr_fcfs2", load_method_params("mr_fcfs2"), sensing_radius=4.0)
+    assert [r.end_reason for r in results] == ["success", "success"]
+    assert any(d.get("evade") for r in results for d in r.debug)                # 让行的一方确实挪开过
+    assert min(r.min_robot_clearance for r in results) > 0.0
