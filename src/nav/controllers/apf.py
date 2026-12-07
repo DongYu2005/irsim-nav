@@ -1,11 +1,12 @@
-"""【桩】人工势场法（APF）。负责人：津宁。
-
-底座只提供函数签名和需求说明，实现后 tests/test_apf.py 会自动从 skip 变成真正运行。
-"""
+"""人工势场法（APF）基础控制器。"""
 from __future__ import annotations
 
+import math
+
+import numpy as np
+
 from nav.controllers.base import Controller
-from nav.types import Action, Observation
+from nav.types import Action, Observation, SceneInfo, V_MAX, V_MIN, W_MAX
 
 
 class APFController(Controller):
@@ -68,7 +69,99 @@ class APFController(Controller):
     name = "apf"
 
     def __init__(self, **params):
-        super().__init__(**params)
+        # 与 apf_default.yaml 保持一致，确保直接实例化时也有完整参数。
+        defaults = {
+            "k_att": 1.0,
+            "k_rep": 0.5,
+            "d0": 1.5,
+            "d_switch": 2.0,
+            "k_v": 1.0,
+            "k_w": 2.0,
+            "F_eps": 0.05,
+            "rho_min": 0.05,
+        }
+        defaults.update(params)
+        super().__init__(**defaults)
+        self._last_debug: dict[str, float] = {}
+
+    def reset(self, scene: SceneInfo, robot_id: int) -> None:
+        # 基础版没有逃逸状态，每个回合只需清空上一回合的调试缓存。
+        self._last_debug = {}
+
+    def _attractive_force(self, position: np.ndarray, goal: np.ndarray) -> np.ndarray:
+        delta = goal - position
+        distance = float(np.linalg.norm(delta))
+        if distance == 0.0:
+            return np.zeros(2)
+        k_att = self.params["k_att"]
+        d_switch = self.params["d_switch"]
+        # 近处引力随距离增长；远处固定引力模长，避免目标很远时速度过度饱和。
+        scale = k_att if distance <= d_switch else k_att * d_switch / distance
+        return scale * delta
+
+    def _single_repulsion(self, clearance: float, direction: np.ndarray) -> np.ndarray:
+        d0 = self.params["d0"]
+        # 只对 d0 范围内的障碍施加斥力，范围外保持为零。
+        if clearance <= 0.0 or clearance > d0:
+            return np.zeros(2)
+        # 距离下限只用于避免除零，不改变障碍是否进入影响范围的判断。
+        rho = max(clearance, self.params["rho_min"])
+        magnitude = self.params["k_rep"] * (1.0 / rho - 1.0 / d0) / (rho * rho)
+        return magnitude * direction
+
+    def _repulsive_force(self, obs: Observation, position: np.ndarray) -> tuple[np.ndarray, float]:
+        total = np.zeros(2)
+        min_clearance = math.inf
+        nearest_points, distances = obs.obstacles.nearest_points_all(position)
+        for point, distance in zip(nearest_points, distances):
+            # geometry 返回车心到障碍表面的距离，还要减去本车半径。
+            clearance = float(distance) - obs.radius
+            min_clearance = min(min_clearance, clearance)
+            if clearance <= 0.0 or clearance > self.params["d0"]:
+                continue
+            offset = position - point
+            total += self._single_repulsion(clearance, offset / np.linalg.norm(offset))
+
+        for neighbor in obs.neighbors:
+            # 邻居视为圆形障碍，两个车体圆之间的间隙要扣除双方半径。
+            offset = position - np.array([neighbor.pose.x, neighbor.pose.y])
+            center_distance = float(np.linalg.norm(offset))
+            clearance = center_distance - obs.radius - neighbor.radius
+            min_clearance = min(min_clearance, clearance)
+            if clearance <= 0.0 or clearance > self.params["d0"]:
+                continue
+            total += self._single_repulsion(clearance, offset / center_distance)
+        return total, min_clearance
+
+    def _action_from_force(self, force: np.ndarray, theta: float) -> tuple[Action, float]:
+        force_norm = float(np.linalg.norm(force))
+        # 合力接近零时没有可靠的期望朝向，直接停车，避免 atan2(0, 0)。
+        if force_norm < self.params["F_eps"]:
+            return Action(v=0.0, w=0.0), 0.0
+        desired_theta = math.atan2(force[1], force[0])
+        # 用 atan2(sin, cos) 把航向误差环绕到 [-pi, pi]，避免跨越 ±pi 时多转一圈。
+        heading_error = math.atan2(math.sin(desired_theta - theta), math.cos(desired_theta - theta))
+        w = min(max(self.params["k_w"] * heading_error, -W_MAX), W_MAX)
+        # 合力指向车侧或车后时减速；cos(e)<=0 时只转向，不倒车。
+        v = min(max(self.params["k_v"] * force_norm, V_MIN), V_MAX) * max(math.cos(heading_error), 0.0)
+        return Action(v=float(v), w=float(w)), heading_error
 
     def act(self, obs: Observation) -> Action:
-        raise NotImplementedError("APFController 尚未实现（负责人：津宁，见 Issue「势场法接入统一接口」）")
+        position = np.array([obs.pose.x, obs.pose.y], dtype=float)
+        goal = np.asarray(obs.goal, dtype=float)
+        attractive = self._attractive_force(position, goal)
+        repulsive, min_clearance = self._repulsive_force(obs, position)
+        force = attractive + repulsive
+        action, heading_error = self._action_from_force(force, obs.pose.theta)
+        # debug() 不接收 obs，因此缓存最近一次计算的标量结果。
+        self._last_debug = {
+            "F_att": float(np.linalg.norm(attractive)),
+            "F_rep": float(np.linalg.norm(repulsive)),
+            "F_norm": float(np.linalg.norm(force)),
+            "min_clearance": min_clearance,
+            "heading_error": heading_error,
+        }
+        return action
+
+    def debug(self) -> dict[str, float]:
+        return self._last_debug.copy()
