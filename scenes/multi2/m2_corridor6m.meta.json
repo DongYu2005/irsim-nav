@@ -1,0 +1,35 @@
+{
+  "scene_id": "m2_corridor6m",
+  "scene_type": "multi",
+  "split": "test",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_multi_scenes.py",
+  "n_robots": 2,
+  "robots": [
+    {
+      "start": [
+        4.0,
+        10.0,
+        0.0
+      ],
+      "goal": [
+        16.0,
+        10.0
+      ]
+    },
+    {
+      "start": [
+        16.0,
+        10.0,
+        3.141593
+      ],
+      "goal": [
+        4.0,
+        10.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "长 6 m、宽 0.8 m 的走廊，两车对向。"
+}

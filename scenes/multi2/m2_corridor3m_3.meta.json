@@ -1,0 +1,46 @@
+{
+  "scene_id": "m2_corridor3m_3",
+  "scene_type": "multi",
+  "split": "test",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_multi_scenes.py",
+  "n_robots": 3,
+  "robots": [
+    {
+      "start": [
+        5.0,
+        10.0,
+        0.0
+      ],
+      "goal": [
+        15.0,
+        11.0
+      ]
+    },
+    {
+      "start": [
+        3.0,
+        10.0,
+        0.0
+      ],
+      "goal": [
+        15.0,
+        9.0
+      ]
+    },
+    {
+      "start": [
+        15.0,
+        10.0,
+        3.141593
+      ],
+      "goal": [
+        5.0,
+        10.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "长 3 m 的走廊，左边两辆、右边一辆。"
+}

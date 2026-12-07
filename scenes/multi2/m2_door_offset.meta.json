@@ -1,0 +1,35 @@
+{
+  "scene_id": "m2_door_offset",
+  "scene_type": "multi",
+  "split": "test",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_multi_scenes.py",
+  "n_robots": 2,
+  "robots": [
+    {
+      "start": [
+        6.0,
+        8.0,
+        0.0
+      ],
+      "goal": [
+        14.0,
+        8.0
+      ]
+    },
+    {
+      "start": [
+        14.0,
+        8.0,
+        3.141593
+      ],
+      "goal": [
+        6.0,
+        8.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "宽 0.8 m 的门在 y = 13，两车从 y = 8 出发互换，都要绕到门口。"
+}

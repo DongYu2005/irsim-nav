@@ -1,0 +1,57 @@
+{
+  "scene_id": "m2_cross4",
+  "scene_type": "multi",
+  "split": "test",
+  "seed": 0,
+  "generator": "handwritten:scripts/make_multi_scenes.py",
+  "n_robots": 4,
+  "robots": [
+    {
+      "start": [
+        4.0,
+        8.0,
+        0.0
+      ],
+      "goal": [
+        16.0,
+        8.0
+      ]
+    },
+    {
+      "start": [
+        16.0,
+        12.0,
+        3.141593
+      ],
+      "goal": [
+        4.0,
+        12.0
+      ]
+    },
+    {
+      "start": [
+        8.0,
+        4.0,
+        1.570796
+      ],
+      "goal": [
+        8.0,
+        16.0
+      ]
+    },
+    {
+      "start": [
+        12.0,
+        16.0,
+        -1.570796
+      ],
+      "goal": [
+        12.0,
+        4.0
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "空旷场地，四车两两交叉（井字形）。"
+}

@@ -51,8 +51,11 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="多车实验汇总")
     ap.add_argument("dirs", nargs="+", type=Path, help="results/<实验名> 目录，可以给多个")
     ap.add_argument("--by-scene", action="store_true", help="按场景列出明细")
+    ap.add_argument("--prefix", default=None, help="只统计 scene_id 以它开头的场景，例如 mr_ 或 m2_")
     args = ap.parse_args()
     df = load(args.dirs)
+    if args.prefix:
+        df = df[df["scene_id"].str.startswith(args.prefix)]
     table = by_scene(df) if args.by_scene else summarize(df)
     print(table.to_string(index=False))
 

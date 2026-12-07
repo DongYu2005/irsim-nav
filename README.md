@@ -56,7 +56,7 @@ configs/
 scenes/
   sample/                  5 个手写样例场景（3 个单车 + 2 个多车）
   tune/  test/             调参集、测试集（浩文生成）
-  multi/                   13 个多车评测场景（东格）
+  multi/  multi2/          多车评测场景，第一轮 13 个、第二轮 10 个（东格）
 src/nav/
   types.py                 数据结构和题目常量：Pose、Action、Observation、SceneInfo、EpisodeRow
   geometry.py              ObstacleMap：到障碍的距离查询
