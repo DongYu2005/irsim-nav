@@ -1,0 +1,9 @@
+# 由五折粗筛与稳定区域细调产生；仅使用 split=tune。
+k_att: 1.0
+k_rep: 0.1875
+d0: 1.25
+d_switch: 2.0
+k_v: 1.5
+k_w: 2.5
+F_eps: 0.05
+rho_min: 0.05
