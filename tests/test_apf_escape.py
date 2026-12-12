@@ -60,6 +60,13 @@ def test_escape_episode_is_deterministic_after_reset():
     assert first.debug == second.debug
 
 
+def test_escape_reaches_goal_on_tune_u_shape_case():
+    scene = SAMPLE_DIR.parent / "tune" / "u_shape_tune_1000.yaml"
+    result = run_episode(scene, "apf_escape", escape_params(use_escape=True))[0]
+    assert result.end_reason == "success"
+    assert result.n_clipped == 0
+
+
 @pytest.mark.parametrize("scene_id", SINGLE_SAMPLES)
 def test_full_improvement_actions_are_finite_and_not_clipped(scene_id):
     params = escape_params(use_escape=True, use_gnron=True, use_narrow=True)

@@ -357,6 +357,9 @@ class APFEscapeController(APFController):
         if self.params["use_escape"]:
             self._update_escape_mode(obs, position, goal, float(np.linalg.norm(force)), heading_error)
             if self._mode != "NORMAL":
+                if len(obs.obstacles):
+                    # 左右侧保持锁定，切向随最近法向更新，使逃逸能够沿墙转向。
+                    self._escape_tangent = self._side_tangent(position, obs, self._escape_side)
                 tangent = self._escape_tangent
                 alpha = float(self.params["alpha"])
                 if self._mode == "RECOVER":
