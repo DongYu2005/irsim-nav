@@ -89,6 +89,22 @@ random_demo 上超时一事，AI 按任务书的要求先停下来问了我，�
 
 ---
 
+## 2026-12-12　APF 确定性逃逸、GNRON 门控与窄通道消融（津宁，QoderCN）
+
+**让 AI 做了什么**：新增独立的 `APFEscapeController`，以三个开关实现停滞检测、确定性左右探测与虚拟目标逃逸、GNRON 目标距离门控、窄通道自适应和滞后恢复；新增默认配置、G0–G4 实验配置、单元测试和结果汇总脚本。基础 `APFController`、公共接口、DWA、场景和现有分析模块均未修改。
+
+**人工确认点与分支基线**：开始时 PR #26 仍未合并，AI 按原约束停止。随后用户明确要求暂时忽略合并状态，允许评估从当下 main 或 `feat/apf-tune` 新建分支并继续。AI 选择从 `feat/apf-tune@6bfd755` 创建普通分支 `feat/apf-escape`，未使用 worktree，未合并或 rebase。用户继续执行的指令视为对 AI 提出的 A6 定量方案的确认：G0–G4 使用 `apf_tuned.yaml` 基础参数，默认三开关全关，恢复期 20 步，窄通道进入/退出宽度为 1.5/2.0 m，视线采样 20 点，恢复采用 10 步总体下降趋势。该分支在 PR #26 合并前仍依赖调参分支，不直接推送 main。
+
+**实际执行与验证**：使用项目 `.venv/Scripts/python.exe`，先运行 `python -m pytest tests/test_apf.py tests/test_apf_escape.py -q` 和完整 `python -m pytest -q`。随后分别用 `scripts/run_batch.py --config configs/experiments/apf_escape_g0.yaml` 至 `apf_escape_g4.yaml` 跑 15 个 tune 场景，共 75 回合；首轮 G2/G4 仅为 6/15 成功，旧结果通过 `--overwrite` 自动归档到 `results/_archive/` 后重跑这两组，共增加 30 回合。最终用 `scripts/summarize_apf_escape.py` 生成对照表和案例记录。完整测试最终为 123 passed / 2 skipped / 1 xfailed，已知 DWA xfail 未处理。
+
+**问题复现与修改**：首轮 U 形轨迹显示左右各 100 步后周期性返回同一局部极小值。AI 先加入 `u_shape_tune_1000` 回归测试并确认 timeout，再将逃逸切向改为随最近障碍法向更新，同时保持左右侧锁定；该测试随后变为 success。窄通道测试初次失败是测试墙体方向写反，只修正测试几何，没有改控制器迎合错误测试。G0 全量核对初次出现的不一致来自终止动作中的 NaN 比较口径，改用 NaN 等值比较后，15 个场景的位置、航向和动作轨迹均与相同参数的基础 APF 完全一致。
+
+**最终结果与限制**：G0–G4 成功数依次为 3、3、9、3、9（每组 15 回合），所有正式回合均无碰撞、无 error、`n_clipped=0`。G2/G4 在 random 为 5/5、U 形为 3/5、narrow 为 1/5；`u_shape_tune_1000/1001/1004` 均从 G0 超时变为成功，轨迹和 debug 留在本地不入库。成功回合平均绕远比由 G0 的 0.0573 增至 G2 的 0.4199，逃逸带来明显探索代价。GNRON 与窄通道组没有新增成功，G4 相对 G2 没有总体成功率提升；两个 U 形场景和四个窄通道场景仍超时。当前 GNRON 是斥力门控近似而非完整势场梯度，窄通道宽度估计在多数门前受阻位置不可靠，不能据此声称模块 B/C 已验证有效。所有设计和实验只读取、运行 split=tune，未读取或运行 split=test。
+
+**我做了哪些检查和修改**：用户确认继续方案并要求推进实现、实验和交付；AI 复核了开关退化、状态切换、动作限幅、实验参数一致性、失败结果归档和成功案例 debug。是否使用 `Closes #8` 尚未获得用户或组长确认，后续 PR 默认只用 `Refs #8`。
+
+---
+
 <!-- 模板：复制下面这段往后加
 
 ## YYYY-MM-DD　做了什么（谁，用的什么工具）

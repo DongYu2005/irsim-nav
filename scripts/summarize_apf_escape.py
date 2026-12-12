@@ -33,6 +33,25 @@ def debug_summary(result_dir: Path, row: dict[str, str]) -> dict[str, int]:
     return {key: int(records[-1].get(key, 0)) for key in empty}
 
 
+def mode_transitions(result_dir: Path, row: dict[str, str], limit: int = 12) -> list[str]:
+    debug_path = result_dir / row["traj_file"].replace(".npz", ".debug.jsonl")
+    if not debug_path.is_file():
+        return []
+    with debug_path.open("r", encoding="utf-8") as f:
+        records = [json.loads(line) for line in f if line.strip()]
+    transitions = []
+    previous = None
+    for i, record in enumerate(records):
+        mode = record.get("mode", "NORMAL")
+        if mode != previous:
+            side = record.get("escape_side") or "-"
+            transitions.append(f"{i}:{mode}/{side}")
+            previous = mode
+    if len(transitions) <= limit:
+        return transitions
+    return transitions[:8] + ["..."] + transitions[-4:]
+
+
 def mean(values: list[float]) -> float | None:
     return sum(values) / len(values) if values else None
 
@@ -122,6 +141,10 @@ def main() -> None:
                 f"| {group.upper()} | {row['end_reason']} | {row['path_length']} | {row['completion_time'] or '—'} | {row['min_clearance']} | "
                 f"[npz](apf_escape_{group}/{row['traj_file']}) | [jsonl](apf_escape_{group}/{debug_path}) |"
             )
+        transitions = mode_transitions(result_root / "apf_escape_g2", by_scene["g2"][scene_id])
+        counts = debug_by_group["g2"][scene_id]
+        case_lines.append(f"G2 debug：停滞 {counts['stuck_count']} 次，逃逸 {counts['escape_count']} 次，模式切换 {counts['mode_switches']} 次。")
+        case_lines.append("G2 模式序列（步:模式/侧）：`" + " → ".join(transitions) + "`")
         case_lines.append("")
     (result_root / "apf_escape_cases.md").write_text("\n".join(case_lines), encoding="utf-8")
     print(f"写入 {comparison_csv}")
