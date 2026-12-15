@@ -1,0 +1,46 @@
+{
+  "scene_id": "m3_cross_002",
+  "scene_type": "multi",
+  "split": "tune",
+  "seed": 2,
+  "generator": "random:scripts/make_multi_variants.py",
+  "n_robots": 3,
+  "robots": [
+    {
+      "start": [
+        17.52695,
+        8.962291,
+        3.141593
+      ],
+      "goal": [
+        4.399382,
+        8.962291
+      ]
+    },
+    {
+      "start": [
+        10.064753,
+        3.617893,
+        1.570796
+      ],
+      "goal": [
+        10.064753,
+        15.091848
+      ]
+    },
+    {
+      "start": [
+        11.264753,
+        2.168966,
+        1.570796
+      ],
+      "goal": [
+        11.264753,
+        14.243034
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "两股车流垂直交叉，1 辆 + 2 辆。"
+}

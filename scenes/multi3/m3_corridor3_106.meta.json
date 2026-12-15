@@ -1,0 +1,46 @@
+{
+  "scene_id": "m3_corridor3_106",
+  "scene_type": "multi",
+  "split": "test",
+  "seed": 106,
+  "generator": "random:scripts/make_multi_variants.py",
+  "n_robots": 3,
+  "robots": [
+    {
+      "start": [
+        6.424667,
+        10.958397,
+        -0.272841
+      ],
+      "goal": [
+        15.843901,
+        8.322711
+      ]
+    },
+    {
+      "start": [
+        4.545508,
+        8.562782,
+        0.161295
+      ],
+      "goal": [
+        14.111222,
+        10.119201
+      ]
+    },
+    {
+      "start": [
+        15.435887,
+        10.360636,
+        3.099564
+      ],
+      "goal": [
+        5.648034,
+        10.772254
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "走廊长 5.09 m、宽 0.86 m，左边 2 辆、右边 1 辆。"
+}
