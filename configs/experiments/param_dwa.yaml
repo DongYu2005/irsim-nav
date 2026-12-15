@@ -1,0 +1,14 @@
+# 参数实验（补充）：DWA 的障碍代价权重 clearance_gain 取三个水平（负责人：浩文，Issue #12 的备选参数）。
+# 以调参值 0.3125（dwa_tuned.yaml）为中心，取 ×0.5 / ×1 / ×2；其余参数全部用 dwa_tuned.yaml。
+# 对应 Q1：避障权重调大，小车更安全（最小净空更大），但是否更难通过窄门。
+name: param_dwa
+scenes: ["scenes/test/*.yaml"]
+split: test
+methods:
+  - {name: dwa, label: dwa_cg0.16, params_file: configs/methods/dwa_tuned.yaml, params: {clearance_gain: 0.15625}}
+  - {name: dwa, label: dwa_cg0.31, params_file: configs/methods/dwa_tuned.yaml, params: {clearance_gain: 0.3125}}
+  - {name: dwa, label: dwa_cg0.62, params_file: configs/methods/dwa_tuned.yaml, params: {clearance_gain: 0.625}}
+sensing_radius: null
+max_time: 120
+workers: 4
+save_traj: true
