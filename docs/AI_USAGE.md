@@ -110,6 +110,19 @@ random_demo 上超时一事，AI 按任务书的要求先停下来问了我，�
 
 ---
 
+## 2026-12-15　主实验、参数实验、演示视频粗剪（浩文，Claude Code）
+
+**让 AI 做了什么**：
+
+- 跑主实验 `results/main/`（`--workers 1`，决策耗时可直接报告）和参数实验 `results/param/`（APF `d0` = 0.75 / 1.25 / 1.75 m）；另加补充实验 `configs/experiments/param_dwa.yaml` → `results/param_dwa/`（DWA `clearance_gain` ×0.5 / ×1 / ×2）。三组都在配置提交之后重跑，`git_commit` 不带 `-dirty`；
+- 用 `scripts/make_clip.py` 导出演示视频片段，并用 ffmpeg 加英文标题卡拼成约 2.5 分钟的粗剪（视频不进仓库）。
+
+**我做了哪些检查和修改**：
+
+（浩文填写）
+
+---
+
 <!-- 模板：复制下面这段往后加
 
 ## YYYY-MM-DD　做了什么（谁，用的什么工具）

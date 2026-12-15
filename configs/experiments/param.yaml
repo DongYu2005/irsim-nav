@@ -1,4 +1,6 @@
-# 参数实验：一个参数取三个水平（负责人：浩文）。【模板】选哪个参数、取哪三个值由组里定。
+# 参数实验：APF 的斥力影响范围 d0 取三个水平（负责人：浩文，Issue #12）。
+# 以调参值 d0 = 1.25 m（apf_tuned.yaml）为中心，上下各 0.5 m；其余参数全部用 apf_tuned.yaml。
+# 选 d0 的理由见 #12：它直接决定窄通道两侧斥力的叠加（开题报告的"窄门过不去"），对应 Q1 安全与通行的权衡。
 # 同一种方法跑多组参数时：
 #   params  覆盖 params_file 里的同名参数；
 #   label   区分各组（会出现在 run_id 和轨迹文件名里），必须互不相同。
@@ -7,9 +9,9 @@ name: param
 scenes: ["scenes/test/*.yaml"]
 split: test
 methods:
-  - {name: dwa, label: dwa_pt1.0, params_file: configs/methods/dwa_tuned.yaml, params: {predict_time: 1.0}}
-  - {name: dwa, label: dwa_pt2.0, params_file: configs/methods/dwa_tuned.yaml, params: {predict_time: 2.0}}
-  - {name: dwa, label: dwa_pt3.0, params_file: configs/methods/dwa_tuned.yaml, params: {predict_time: 3.0}}
+  - {name: apf, label: apf_d0.75, params_file: configs/methods/apf_tuned.yaml, params: {d0: 0.75}}
+  - {name: apf, label: apf_d1.25, params_file: configs/methods/apf_tuned.yaml, params: {d0: 1.25}}
+  - {name: apf, label: apf_d1.75, params_file: configs/methods/apf_tuned.yaml, params: {d0: 1.75}}
 sensing_radius: null
 max_time: 120
 workers: 4
