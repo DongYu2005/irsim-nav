@@ -7,6 +7,7 @@ from typing import Any
 import yaml
 
 from nav.controllers.apf import APFController
+from nav.controllers.apf_escape import APFEscapeController
 from nav.controllers.base import Controller
 from nav.controllers.dwa import DWAController
 from nav.controllers.goal_seeker import GoalSeeker
@@ -16,6 +17,7 @@ REGISTRY: dict[str, type[Controller]] = {
     GoalSeeker.name: GoalSeeker,
     DWAController.name: DWAController,
     APFController.name: APFController,
+    APFEscapeController.name: APFEscapeController,
     **{c.name: c for c in MULTI_CONTROLLERS},      # 多车扩展：mr_naive / mr_right / mr_prio_id / mr_fcfs / mr_prio_dist
 }
 

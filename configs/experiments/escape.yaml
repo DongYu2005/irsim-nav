@@ -1,0 +1,13 @@
+# Issue #8 停滞逃逸消融：G0 全关 vs G2 只开 use_escape。
+# 两组共用 apf_tuned.yaml 的全部参数，G0 与主实验 APF 逐位一致；
+# 仅在 apf_escape 控制器上切换 use_escape，场景与主实验完全相同（split=test）。
+name: escape
+scenes: ["scenes/test/*.yaml"]
+split: test
+methods:
+  - {name: apf_escape, label: g0, params_file: configs/methods/apf_tuned.yaml, params: {use_escape: false}}
+  - {name: apf_escape, label: g2, params_file: configs/methods/apf_tuned.yaml, params: {use_escape: true}}
+sensing_radius: null
+max_time: 120
+workers: 1
+save_traj: true
