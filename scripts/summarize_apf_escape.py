@@ -12,7 +12,7 @@ SWITCHES = {"use_escape", "use_gnron", "use_narrow"}
 FIELDS = (
     "group", "episodes", "success_rate", "collision_rate", "timeout_rate", "error_rate",
     "path_length_mean", "detour_ratio_success", "completion_time_success", "min_clearance",
-    "stuck_count", "escape_count", "mode_switches",
+    "stuck_count", "escape_count", "mode_switches", "portal_count", "portal_crossings", "portal_lock_count",
 )
 
 
@@ -23,7 +23,7 @@ def read_rows(path: Path) -> list[dict[str, str]]:
 
 def debug_summary(result_dir: Path, row: dict[str, str]) -> dict[str, int]:
     debug_path = result_dir / row["traj_file"].replace(".npz", ".debug.jsonl")
-    empty = {"stuck_count": 0, "escape_count": 0, "mode_switches": 0}
+    empty = {"stuck_count": 0, "escape_count": 0, "mode_switches": 0, "portal_count": 0, "portal_crossings": 0, "portal_lock_count": 0}
     if not debug_path.is_file():
         return empty
     with debug_path.open("r", encoding="utf-8") as f:
@@ -97,6 +97,9 @@ def main() -> None:
             "stuck_count": sum(debug_by_group[group][row["scene_id"]]["stuck_count"] for row in rows),
             "escape_count": sum(debug_by_group[group][row["scene_id"]]["escape_count"] for row in rows),
             "mode_switches": sum(debug_by_group[group][row["scene_id"]]["mode_switches"] for row in rows),
+            "portal_count": sum(debug_by_group[group][row["scene_id"]]["portal_count"] for row in rows),
+            "portal_crossings": sum(debug_by_group[group][row["scene_id"]]["portal_crossings"] for row in rows),
+            "portal_lock_count": sum(debug_by_group[group][row["scene_id"]]["portal_lock_count"] for row in rows),
         })
 
     comparison_csv = result_root / "apf_escape_comparison.csv"
@@ -105,13 +108,14 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(summaries)
 
-    headers = ["组别", "成功率", "碰撞率", "超时率", "平均路径", "成功绕远比", "成功用时", "最小净空", "停滞", "逃逸", "切换"]
+    headers = ["组别", "成功率", "碰撞率", "超时率", "平均路径", "成功绕远比", "成功用时", "最小净空", "停滞", "逃逸", "切换", "门洞", "穿越", "锁定"]
     lines = ["# APF G0–G4 消融对照", "", "仅使用 15 个 split=tune 场景；绕远比和完成时间只统计成功回合。", "", "| " + " | ".join(headers) + " |", "|" + "---|" * len(headers)]
     for row in summaries:
         values = [
             row["group"], f"{row['success_rate']:.1%}", f"{row['collision_rate']:.1%}", f"{row['timeout_rate']:.1%}",
             fmt(row["path_length_mean"]), fmt(row["detour_ratio_success"]), fmt(row["completion_time_success"]),
             fmt(row["min_clearance"]), row["stuck_count"], row["escape_count"], row["mode_switches"],
+            row["portal_count"], row["portal_crossings"], row["portal_lock_count"],
         ]
         lines.append("| " + " | ".join(map(str, values)) + " |")
     lines.extend(["", "## 分场景类型成功数", "", "| 组别 | random | u_shape | narrow |", "|---|---:|---:|---:|"])
@@ -126,15 +130,15 @@ def main() -> None:
     by_scene = {group: {row["scene_id"]: row for row in rows} for group, rows in rows_by_group.items()}
     cases = []
     for scene_id in sorted(by_scene["g0"]):
-        if by_scene["g0"][scene_id]["success"] == "0" and (by_scene["g2"][scene_id]["success"] == "1" or by_scene["g4"][scene_id]["success"] == "1"):
+        if by_scene["g0"][scene_id]["success"] == "0" and any(by_scene[group][scene_id]["success"] == "1" for group in ("g2", "g3", "g4")):
             cases.append(scene_id)
     case_lines = ["# APF 改进成功案例", "", "轨迹与 debug 文件保留在本地 results/，不提交 Git。", ""]
     if not cases:
-        case_lines.append("本轮没有 G0 失败而 G2/G4 成功的场景；如实保留该负结果。")
+        case_lines.append("本轮没有 G0 失败而 G2/G3/G4 成功的场景；如实保留该负结果。")
     for scene_id in cases:
         row0 = by_scene["g0"][scene_id]
         case_lines.extend([f"## {scene_id}", "", f"类型：{row0['scene_type']}；G0：{row0['end_reason']}。", "", "| 组别 | 结果 | 路径长度 | 完成时间 | 最小净空 | 轨迹 | Debug |", "|---|---|---:|---:|---:|---|---|"])
-        for group in ("g0", "g2", "g4"):
+        for group in ("g0", "g2", "g3", "g4"):
             row = by_scene[group][scene_id]
             debug_path = row["traj_file"].replace(".npz", ".debug.jsonl")
             case_lines.append(
@@ -145,6 +149,12 @@ def main() -> None:
         counts = debug_by_group["g2"][scene_id]
         case_lines.append(f"G2 debug：停滞 {counts['stuck_count']} 次，逃逸 {counts['escape_count']} 次，模式切换 {counts['mode_switches']} 次。")
         case_lines.append("G2 模式序列（步:模式/侧）：`" + " → ".join(transitions) + "`")
+        for group in ("g3", "g4"):
+            portal = debug_by_group[group][scene_id]
+            case_lines.append(
+                f"{group.upper()} 门洞：检测 {portal['portal_count']} 次，穿越 {portal['portal_crossings']} 次，"
+                f"锁定 {portal['portal_lock_count']} 次。"
+            )
         case_lines.append("")
     (result_root / "apf_escape_cases.md").write_text("\n".join(case_lines), encoding="utf-8")
     print(f"写入 {comparison_csv}")
