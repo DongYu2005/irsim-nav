@@ -1,0 +1,9 @@
+name: apf_escape_g3
+scenes: ["scenes/tune/*.yaml"]
+split: tune
+methods:
+  - {name: apf_escape, label: g3, params_file: configs/methods/apf_escape_default.yaml, params: {use_escape: false, use_gnron: false, use_narrow: true}}
+sensing_radius: null
+max_time: 120
+workers: 4
+save_traj: true
