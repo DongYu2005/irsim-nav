@@ -103,6 +103,33 @@ def test_gnron_gate_far_near_and_safety_clearance():
     assert gated.debug()["F_rep"] == pytest.approx(base.debug()["F_rep"])
 
 
+def test_gnron_special_case_reaches_goal_beyond_arrival_radius(make_scene):
+    obstacle = {"kind": "circle", "center": [8.9, 2.0], "radius": 0.4}
+    scene = make_scene(
+        "gnron_goal_blocker",
+        [obstacle],
+        [{"start": [2.0, 2.0, 0.0], "goal": [8.0, 2.0]}],
+    )
+    base_params = load_method_params("apf", "configs/methods/apf_tuned.yaml")
+    gated_params = escape_params(use_gnron=True)
+    base = run_episode(scene, "apf", base_params)[0]
+    gated = run_episode(scene, "apf_escape", gated_params)[0]
+
+    base_min_goal = np.min(np.hypot(base.traj["x"] - 8.0, base.traj["y"] - 2.0))
+    gated_min_goal = np.min(np.hypot(gated.traj["x"] - 8.0, gated.traj["y"] - 2.0))
+    gated_steps = sum(d["gnron_gate"] < 1.0 and d["F_rep"] > 0.0 for d in gated.debug)
+    assert base.end_reason == "timeout"
+    assert 0.3 < base_min_goal < 0.5
+    assert base.min_clearance > 0.0
+    assert base.n_clipped == 0
+    assert gated.end_reason == "success"
+    assert gated.sim_time < 120.0
+    assert gated_min_goal < 0.3
+    assert gated.min_clearance > 0.0
+    assert gated.n_clipped == 0
+    assert gated_steps > 0
+
+
 def test_narrow_entry_hysteresis_exit_speed_and_width_fallback():
     walls = [
         {"kind": "linestring", "vertices": [[-2.0, -0.4], [2.0, -0.4]]},
@@ -148,6 +175,71 @@ def test_unpassable_narrow_gap_stops_forward_motion():
     assert controller.debug()["narrow_width"] == pytest.approx(0.5)
     assert controller.debug()["narrow_blocked"] is True
     assert action.v == 0.0
+
+
+def offcenter_portal_walls():
+    return [
+        {"kind": "rectangle", "center": [3.75, 6.0], "length": 7.5, "width": 0.3},
+        {"kind": "rectangle", "center": [14.15, 6.0], "length": 11.7, "width": 0.3},
+    ]
+
+
+def test_narrow_finds_offcenter_portal_without_escape_or_gnron(make_scene):
+    scene = make_scene(
+        "offcenter_portal",
+        offcenter_portal_walls(),
+        [{"start": [4.0, 2.0, 0.0], "goal": [4.0, 10.0]}],
+        scene_type="narrow",
+    )
+    base = run_episode(scene, "apf", load_method_params("apf", "configs/methods/apf_tuned.yaml"))[0]
+    result = run_episode(scene, "apf_escape", escape_params(use_narrow=True))[0]
+    assert base.end_reason == "timeout"
+    assert result.end_reason == "success"
+    assert result.min_clearance > 0.0
+    assert result.n_clipped == 0
+    assert result.debug[-1]["portal_crossings"] >= 1
+    assert result.debug[-1]["stuck_count"] == 0
+    assert any(d["target_source"] == "narrow" for d in result.debug)
+
+
+def test_narrow_portal_suspends_escape_and_has_single_target_source():
+    controller = APFEscapeController(**escape_params(use_escape=True, use_narrow=True))
+    obs = make_observation(goal=(4.0, 10.0), obstacles=offcenter_portal_walls(), position=(4.0, 5.0))
+    for step in range(5):
+        controller.act(obs)
+    assert controller.debug()["portal_state"] == "APPROACH"
+    assert controller.debug()["target_source"] == "narrow"
+    assert controller.debug()["mode"] == "NORMAL"
+    assert controller.debug()["stuck_count"] == 0
+
+
+def test_same_portal_locks_after_two_failed_attempts():
+    controller = APFEscapeController(**escape_params(use_narrow=True, T_portal_max=1, portal_cooldown=1))
+    obs = make_observation(goal=(4.0, 10.0), obstacles=offcenter_portal_walls(), position=(4.0, 5.0))
+    for step in range(9):
+        controller.act(obs)
+    debug = controller.debug()
+    assert debug["portal_count"] == 2
+    assert debug["portal_attempts"] == 2
+    assert debug["portal_locked"] is True
+    assert debug["portal_lock_count"] == 1
+    assert debug["portal_state"] == "IDLE"
+
+
+def test_escape_has_priority_when_already_active_and_portal_block_is_safety_veto():
+    controller = APFEscapeController(**escape_params(use_escape=True, use_narrow=True))
+    controller._mode = "ESCAPE_LEFT"
+    controller._escape_side = 1
+    controller._escape_tangent = np.array([0.0, 1.0])
+    obs = make_observation(goal=(4.0, 10.0), obstacles=offcenter_portal_walls(), position=(4.0, 5.0))
+    controller.act(obs)
+    assert controller.debug()["portal_state"] == "IDLE"
+    assert controller.debug()["target_source"] == "escape"
+
+    controller._portal_state = "BLOCKED"
+    action = controller.act(make_observation())
+    assert action.v == 0.0 and action.w == 0.0
+    assert controller.debug()["narrow_blocked"] is True
 
 
 def test_stuck_trigger_tie_selects_left_and_holds_direction():
@@ -220,5 +312,8 @@ def test_debug_contains_base_and_improvement_fields():
         "mode", "stuck", "escape_side", "escape_steps", "escape_count",
         "stuck_count", "mode_switches", "narrow_active", "narrow_width",
         "d0_eff", "narrow_blocked", "goal_distance", "gnron_gate",
+        "target_source", "portal_state", "portal_steps", "portal_count",
+        "portal_crossings", "portal_width", "portal_cooldown", "portal_reject_reason",
+        "portal_attempts", "portal_locked", "portal_lock_count",
     }
     assert expected <= debug.keys()

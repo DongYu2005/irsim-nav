@@ -7,6 +7,7 @@ from collections import deque
 import numpy as np
 
 from nav.controllers.apf import APFController
+from nav.controllers.apf_opening import PortalTarget, find_portal, ray_distance
 from nav.types import Action, Observation, SceneInfo
 
 
@@ -47,6 +48,23 @@ class APFEscapeController(APFController):
             "narrow_side_angle": 30.0,
             "narrow_max_side_distance": 1.5,
             "narrow_margin": 0.10,
+            "narrow_side_gain": 0.20,
+            "narrow_safe_clearance": 0.15,
+            "portal_detect_range": 3.0,
+            "portal_width_min": 0.65,
+            "portal_width_max": 1.5,
+            "portal_wall_min_span": 3.0,
+            "portal_wall_angle": 10.0,
+            "portal_line_tol": 0.10,
+            "portal_jamb_tol": 0.25,
+            "portal_pre_distance": 0.8,
+            "portal_post_distance": 0.8,
+            "portal_goal_tolerance": 0.25,
+            "portal_clearance": 0.10,
+            "portal_goal_weight": 0.5,
+            "portal_samples": 21,
+            "T_portal_max": 200,
+            "portal_cooldown": 50,
         }
         defaults.update(params)
         super().__init__(**defaults)
@@ -74,6 +92,22 @@ class APFEscapeController(APFController):
         self._narrow_d0 = float(self.params["d0"])
         self._narrow_blocked = False
         self._narrow_sides: list[int] = []
+        self._portal: PortalTarget | None = None
+        self._portal_state = "IDLE"
+        self._portal_steps = 0
+        self._portal_cooldown = 0
+        self._portal_count = 0
+        self._portal_crossings = 0
+        self._portal_reject_reason = ""
+        self._portal_positions = deque(maxlen=window + 1)
+        self._portal_stuck_streak = 0
+        self._portal_attempts = {}
+        self._portal_locked_keys = set()
+        self._portal_current_attempt = 0
+        self._portal_last_attempt = 0
+        self._portal_locked = False
+        self._portal_lock_count = 0
+        self._target_source = "goal"
 
     def reset(self, scene: SceneInfo, robot_id: int) -> None:
         super().reset(scene, robot_id)
@@ -242,6 +276,64 @@ class APFEscapeController(APFController):
                 self._set_mode("RECOVER")
                 self._recover_step = 0
 
+    def _release_portal(self, cooldown: int = 0, reason: str = "") -> None:
+        self._portal = None
+        self._portal_state = "IDLE"
+        self._portal_steps = 0
+        self._portal_cooldown = cooldown
+        self._portal_reject_reason = reason
+        self._portal_positions.clear()
+        self._portal_stuck_streak = 0
+        self._target_source = "goal"
+
+    def _update_portal(self, obs: Observation, position: np.ndarray, goal: np.ndarray) -> None:
+        if not self.params["use_narrow"] or self._portal_state == "BLOCKED":
+            return
+        if self._portal_state in {"APPROACH", "CROSS"} and self._portal is not None:
+            self._portal_steps += 1
+            self._portal_positions.append(position.copy())
+            if len(self._portal_positions) > int(self.params["W"]):
+                displacement = float(np.linalg.norm(position - self._portal_positions[0]))
+                self._portal_stuck_streak = self._portal_stuck_streak + 1 if displacement < self.params["displacement_th"] else 0
+            if self._portal_steps > int(self.params["T_portal_max"]) or self._portal_stuck_streak >= int(self.params["N_stuck"]):
+                # 同一门洞第二次失败后锁定，避免冷却结束无限重复捕获。
+                key = self._portal.key
+                self._portal_last_attempt = self._portal_current_attempt
+                self._portal_locked = self._portal_current_attempt >= 2
+                if self._portal_locked and key not in self._portal_locked_keys:
+                    self._portal_locked_keys.add(key)
+                    self._portal_lock_count += 1
+                self._release_portal(int(self.params["portal_cooldown"]), "no_progress")
+                return
+            if self._portal_state == "APPROACH":
+                if float(np.linalg.norm(position - self._portal.pre)) <= self.params["portal_goal_tolerance"]:
+                    self._portal_state = "CROSS"
+                    self._portal_positions.clear()
+                    self._portal_stuck_streak = 0
+            elif float(np.linalg.norm(position - self._portal.post)) <= 0.30:
+                self._portal_crossings += 1
+                self._release_portal()
+            return
+        if self._portal_cooldown > 0:
+            self._portal_cooldown -= 1
+            return
+        # A 已开始逃逸时不抢占；只有 NORMAL 才允许 C 获取门洞目标。
+        if self.params["use_escape"] and self._mode != "NORMAL":
+            return
+        portal = find_portal(obs, position, goal, self.params, self._portal_locked_keys)
+        if portal is not None:
+            self._portal = portal
+            self._portal_state = "APPROACH"
+            self._portal_steps = 0
+            self._portal_count += 1
+            self._portal_attempts[portal.key] = self._portal_attempts.get(portal.key, 0) + 1
+            self._portal_current_attempt = self._portal_attempts[portal.key]
+            self._portal_last_attempt = self._portal_current_attempt
+            self._portal_locked = False
+            self._portal_reject_reason = ""
+            self._portal_positions.clear()
+            self._portal_stuck_streak = 0
+
     def _update_narrow(self, obs: Observation, position: np.ndarray, points: np.ndarray, distances: np.ndarray) -> None:
         self._narrow_sides = [0] * len(points)
         self._narrow_d0 = float(self.params["d0"])
@@ -254,6 +346,11 @@ class APFEscapeController(APFController):
 
         heading = np.array([math.cos(obs.pose.theta), math.sin(obs.pose.theta)])
         left = np.array([-heading[1], heading[0]])
+        portal_frame = self._portal_state in {"APPROACH", "CROSS"} and self._portal is not None
+        if portal_frame:
+            # 接近和穿越都使用墙体坐标系，避免车头未对正时误估方向。
+            heading = -self._portal.normal
+            left = self._portal.tangent
         lateral_limit = math.sin(math.radians(float(self.params["narrow_side_angle"])))
         side_distances = {1: math.inf, -1: math.inf}
         for i, (point, distance) in enumerate(zip(points, distances)):
@@ -262,6 +359,14 @@ class APFEscapeController(APFController):
             if norm <= 1e-12:
                 continue
             direction = offset / norm
+            if portal_frame:
+                relative = point - self._portal.center
+                along = float(np.dot(relative, self._portal.tangent))
+                across = abs(float(np.dot(relative, self._portal.normal)))
+                if across <= max(0.4, 2.0 * obs.radius) and abs(along) >= self._portal.width / 2.0 - 0.05:
+                    side = 1 if along > 0.0 else -1
+                    self._narrow_sides[i] = side
+                    continue
             # 只把靠近车头左右轴的障碍视为侧墙，正前方障碍不缩减斥力。
             if abs(float(np.dot(direction, heading))) > lateral_limit:
                 continue
@@ -269,10 +374,23 @@ class APFEscapeController(APFController):
             self._narrow_sides[i] = side
             side_distances[side] = min(side_distances[side], float(distance))
 
+        if portal_frame:
+            max_distance = float(self.params["narrow_max_side_distance"])
+            measured = {
+                1: ray_distance(obs, position, self._portal.tangent, max_distance),
+                -1: ray_distance(obs, position, -self._portal.tangent, max_distance),
+            }
+            if all(np.isfinite(d) for d in measured.values()):
+                side_distances = measured
+            else:
+                # 入口外射线尚未碰到两侧门柱时，使用已验证门洞的固定宽度。
+                side_distances = {1: self._portal.width / 2.0, -1: self._portal.width / 2.0}
         reliable = all(d <= self.params["narrow_max_side_distance"] for d in side_distances.values())
         if reliable:
             self._narrow_width = side_distances[1] + side_distances[-1]
         passable = reliable and self._narrow_width > 2.0 * (obs.radius + float(self.params["narrow_margin"]))
+        if self._portal_state == "CROSS" and reliable and not passable:
+            self._portal_state = "BLOCKED"
 
         if not self._narrow_active:
             if reliable and self._narrow_width < self.params["narrow_enter"]:
@@ -306,12 +424,15 @@ class APFEscapeController(APFController):
         base_d0 = float(self.params["d0"])
         gate = min(1.0, (goal_distance / float(self.params["d_safe"])) ** float(self.params["n"]))
 
-        def single(clearance: float, direction: np.ndarray, d0: float) -> np.ndarray:
+        def single(clearance: float, direction: np.ndarray, d0: float, side_wall: bool = False) -> np.ndarray:
             if clearance <= 0.0 or clearance > d0:
                 return np.zeros(2)
             rho = max(clearance, self.params["rho_min"])
             magnitude = self.params["k_rep"] * (1.0 / rho - 1.0 / d0) / (rho * rho)
             force = magnitude * direction
+            if side_wall and clearance > self.params["narrow_safe_clearance"]:
+                # 仅降低已识别侧墙的斥力；贴近障碍时恢复完整保护。
+                force = float(self.params["narrow_side_gain"]) * force
             # GNRON 只衰减斥力；贴近障碍时恢复完整斥力，保留安全保护。
             if self.params["use_gnron"] and clearance > self.params["gnron_safe_clearance"]:
                 force = gate * force
@@ -326,8 +447,9 @@ class APFEscapeController(APFController):
             norm = float(np.linalg.norm(offset))
             if norm <= 1e-12:
                 continue
-            d0 = self._narrow_d0 if self._narrow_active and self._narrow_sides[i] else base_d0
-            total += single(clearance, offset / norm, d0)
+            side_wall = bool(self._narrow_active and self._narrow_sides[i])
+            d0 = self._narrow_d0 if side_wall else base_d0
+            total += single(clearance, offset / norm, d0, side_wall)
 
         for neighbor in obs.neighbors:
             offset = position - np.array([neighbor.pose.x, neighbor.pose.y])
@@ -345,6 +467,7 @@ class APFEscapeController(APFController):
 
         position = np.array([obs.pose.x, obs.pose.y], dtype=float)
         goal = np.asarray(obs.goal, dtype=float)
+        self._update_portal(obs, position, goal)
         points, distances = obs.obstacles.nearest_points_all(position)
         self._update_narrow(obs, position, points, distances)
         goal_distance = float(np.linalg.norm(goal - position))
@@ -354,26 +477,43 @@ class APFEscapeController(APFController):
         preliminary_action, heading_error = self._action_from_force(force, obs.pose.theta)
         del preliminary_action
 
+        portal_owns_target = self._portal_state in {"APPROACH", "CROSS"} and self._portal is not None
         if self.params["use_escape"]:
-            self._update_escape_mode(obs, position, goal, float(np.linalg.norm(force)), heading_error)
-            if self._mode != "NORMAL":
-                if len(obs.obstacles):
-                    # 左右侧保持锁定，切向随最近法向更新，使逃逸能够沿墙转向。
-                    self._escape_tangent = self._side_tangent(position, obs, self._escape_side)
-                tangent = self._escape_tangent
-                alpha = float(self.params["alpha"])
-                if self._mode == "RECOVER":
-                    # 恢复期逐步减少绕行权重，避免虚拟目标瞬间跳回真目标。
-                    alpha *= max(0.0, 1.0 - self._recover_step / float(self.params["T_recover"]))
-                target = self._virtual_target(position, goal, obs, tangent, alpha)
-                attractive = self._attractive_force(position, target)
-                force = attractive + repulsive
+            if portal_owns_target or self._portal_state == "BLOCKED":
+                # C 持有有效门洞时暂停 A，避免生成第二个虚拟目标。
+                self._stuck_streak = 0
+                self._last_stuck = False
+            else:
+                self._update_escape_mode(obs, position, goal, float(np.linalg.norm(force)), heading_error)
+
+        self._target_source = "goal"
+        if portal_owns_target and self._portal is not None:
+            target = self._portal.pre if self._portal_state == "APPROACH" else self._portal.post
+            attractive = self._attractive_force(position, target)
+            force = attractive + repulsive
+            self._target_source = "narrow"
+        elif self.params["use_escape"] and self._mode != "NORMAL":
+            if len(obs.obstacles):
+                # 左右侧保持锁定，切向随最近法向更新，使逃逸能够沿墙转向。
+                self._escape_tangent = self._side_tangent(position, obs, self._escape_side)
+            tangent = self._escape_tangent
+            alpha = float(self.params["alpha"])
+            if self._mode == "RECOVER":
+                # 恢复期逐步减少绕行权重，避免虚拟目标瞬间跳回真目标。
+                alpha *= max(0.0, 1.0 - self._recover_step / float(self.params["T_recover"]))
+            target = self._virtual_target(position, goal, obs, tangent, alpha)
+            attractive = self._attractive_force(position, target)
+            force = attractive + repulsive
+            self._target_source = "escape"
 
         action, heading_error = self._action_from_force(force, obs.pose.theta)
-        if self._narrow_active:
+        if self._narrow_active and self._portal_state != "APPROACH":
             action = Action(v=min(action.v, float(self.params["v_narrow"])), w=action.w)
         if self._narrow_blocked:
             action = Action(v=0.0, w=action.w)
+        if self._portal_state == "BLOCKED":
+            self._narrow_blocked = True
+            action = Action(v=0.0, w=0.0)
 
         if self.params["use_escape"]:
             self._positions.append(position.copy())
@@ -399,6 +539,17 @@ class APFEscapeController(APFController):
             "narrow_blocked": self._narrow_blocked,
             "goal_distance": goal_distance,
             "gnron_gate": gate,
+            "target_source": self._target_source,
+            "portal_state": self._portal_state,
+            "portal_steps": self._portal_steps,
+            "portal_count": self._portal_count,
+            "portal_crossings": self._portal_crossings,
+            "portal_width": self._portal.width if self._portal is not None else -1.0,
+            "portal_cooldown": self._portal_cooldown,
+            "portal_reject_reason": self._portal_reject_reason,
+            "portal_attempts": self._portal_last_attempt,
+            "portal_locked": self._portal_locked,
+            "portal_lock_count": self._portal_lock_count,
         }
         return action
 
@@ -417,6 +568,17 @@ class APFEscapeController(APFController):
                 "narrow_width": math.inf,
                 "d0_eff": float(self.params["d0"]),
                 "narrow_blocked": False,
+                "target_source": "goal",
+                "portal_state": "IDLE",
+                "portal_steps": 0,
+                "portal_count": 0,
+                "portal_crossings": 0,
+                "portal_width": -1.0,
+                "portal_cooldown": 0,
+                "portal_reject_reason": "",
+                "portal_attempts": 0,
+                "portal_locked": False,
+                "portal_lock_count": 0,
             })
             return base
         return self._last_debug.copy()
