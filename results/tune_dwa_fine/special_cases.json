@@ -1,0 +1,49 @@
+{
+  "status": "non_official_observation",
+  "official_candidate": {
+    "clearance_gain": 0.3125,
+    "velocity_gain": 3.0,
+    "predict_time": 3.5,
+    "clearance_cap": 0.75
+  },
+  "candidate": {
+    "max_accel": 1.0,
+    "max_dyaw": 3.0,
+    "v_res": 0.05,
+    "w_res": 0.1,
+    "predict_time": 3.5,
+    "dt": 0.1,
+    "heading_gain": 1.0,
+    "clearance_gain": 0.25,
+    "velocity_gain": 3.75,
+    "clearance_cap": 1.25,
+    "safety_margin": 0.05
+  },
+  "metrics_on_tune": {
+    "success_total": 10,
+    "success_random": 3,
+    "success_narrow": 2,
+    "success_u_shape": 5,
+    "cost_zero_lock_count": 0,
+    "infeasible_stop_count": 0,
+    "moving_timeout_count": 5,
+    "collision_count": 0,
+    "error_count": 0,
+    "n_clipped": 0,
+    "min_clearance_m_rounded": 0.0501
+  },
+  "moving_timeout_scenes": [
+    "narrow_tune_1000",
+    "narrow_tune_1001",
+    "narrow_tune_1004",
+    "random_tune_1000",
+    "random_tune_1002"
+  ],
+  "reason_not_selected": "该候选虽然完全消除持续代价型零锁，但宏平均成功率低于正式候选 A，仍有 5 个运动中超时；没有为此改变预设选择规则。",
+  "interpretation": "仅作为 tune 集内的特殊现象记录，不作为正式调参配置、独立泛化证据或运动中超时优于停滞的结论。",
+  "sources": [
+    "results/tune_dwa_coarse/runs.csv",
+    "results/tune_dwa_fine/runs.csv",
+    "results/tune_dwa_fine/diagnostics.csv"
+  ]
+}

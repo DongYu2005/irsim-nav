@@ -1,0 +1,35 @@
+{
+  "scene_id": "m3_cross_107",
+  "scene_type": "multi",
+  "split": "test",
+  "seed": 107,
+  "generator": "random:scripts/make_multi_variants.py",
+  "n_robots": 2,
+  "robots": [
+    {
+      "start": [
+        3.839441,
+        11.080969,
+        0.0
+      ],
+      "goal": [
+        16.541936,
+        11.080969
+      ]
+    },
+    {
+      "start": [
+        9.979166,
+        5.002542,
+        1.570796
+      ],
+      "goal": [
+        9.979166,
+        17.941925
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "两股车流垂直交叉，1 辆 + 1 辆。"
+}

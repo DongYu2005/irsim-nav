@@ -1,0 +1,26 @@
+# Multi-robot experiment, round 3, sensing radius = 2 m.
+# All 14 methods on the held-out test set (scenes/multi3, 84 random variants, generated after the protocol was frozen).
+#   python scripts/run_batch.py --config configs/experiments/multi3_r2.yaml
+#   python -m nav.multi.stats results/multi3_r2 results/multi3_r4 results/multi3_r8
+name: multi3_r2
+scenes: ["scenes/multi3/*.yaml"]
+split: test
+methods:
+  - {name: mr_naive}
+  - {name: mr_right}
+  - {name: mr_prio_id}
+  - {name: mr_prio_dist}
+  - {name: mr_fcfs}
+  - {name: mr_fcfs_cell}
+  - {name: mr_fcfs_nolock}
+  - {name: mr_prio_id2}
+  - {name: mr_prio_dist2}
+  - {name: mr_fcfs2}
+  - {name: mr_fcfs_ext}
+  - {name: mr_fcfs_yield}
+  - {name: mr_prio_id3}
+  - {name: mr_fcfs3}
+sensing_radius: 2.0
+max_time: 120
+workers: 14
+save_traj: false

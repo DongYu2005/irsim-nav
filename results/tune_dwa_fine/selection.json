@@ -1,0 +1,1984 @@
+{
+  "script_sha256": "738a8ad61526b93b76f7633f34953585d5798acd5e7a09822f20dd08123484cf",
+  "region_centers": [
+    {
+      "clearance_gain": 0.25,
+      "velocity_gain": 3.0,
+      "predict_time": 3.0,
+      "clearance_cap": 1.0
+    }
+  ],
+  "new_candidates": 80,
+  "folds": [
+    {
+      "seed": 1000,
+      "training": [
+        "narrow_tune_1001",
+        "narrow_tune_1002",
+        "narrow_tune_1003",
+        "narrow_tune_1004",
+        "random_tune_1001",
+        "random_tune_1002",
+        "random_tune_1003",
+        "random_tune_1004",
+        "u_shape_tune_1001",
+        "u_shape_tune_1002",
+        "u_shape_tune_1003",
+        "u_shape_tune_1004"
+      ],
+      "validation": [
+        "narrow_tune_1000",
+        "random_tune_1000",
+        "u_shape_tune_1000"
+      ],
+      "shortlist": [
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.5,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.5
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 2.25,
+          "predict_time": 3.0,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.1,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.5
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.5
+        },
+        {
+          "clearance_gain": 0.1,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 1.5
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        }
+      ],
+      "validation_metrics": [
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.5
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.5
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 1.5
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.5,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.5
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 2.25,
+            "predict_time": 3.0,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        }
+      ]
+    },
+    {
+      "seed": 1001,
+      "training": [
+        "narrow_tune_1000",
+        "narrow_tune_1002",
+        "narrow_tune_1003",
+        "narrow_tune_1004",
+        "random_tune_1000",
+        "random_tune_1002",
+        "random_tune_1003",
+        "random_tune_1004",
+        "u_shape_tune_1000",
+        "u_shape_tune_1002",
+        "u_shape_tune_1003",
+        "u_shape_tune_1004"
+      ],
+      "validation": [
+        "narrow_tune_1001",
+        "random_tune_1001",
+        "u_shape_tune_1001"
+      ],
+      "shortlist": [
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.5
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.5,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.5
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        }
+      ],
+      "validation_metrics": [
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.5
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.5,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.5
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        }
+      ]
+    },
+    {
+      "seed": 1002,
+      "training": [
+        "narrow_tune_1000",
+        "narrow_tune_1001",
+        "narrow_tune_1003",
+        "narrow_tune_1004",
+        "random_tune_1000",
+        "random_tune_1001",
+        "random_tune_1003",
+        "random_tune_1004",
+        "u_shape_tune_1000",
+        "u_shape_tune_1001",
+        "u_shape_tune_1003",
+        "u_shape_tune_1004"
+      ],
+      "validation": [
+        "narrow_tune_1002",
+        "random_tune_1002",
+        "u_shape_tune_1002"
+      ],
+      "shortlist": [
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.5
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.1,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.1,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.5
+        },
+        {
+          "clearance_gain": 0.1,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 1.5
+        }
+      ],
+      "validation_metrics": [
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.5
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.5
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 1.5
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 0
+        }
+      ]
+    },
+    {
+      "seed": 1003,
+      "training": [
+        "narrow_tune_1000",
+        "narrow_tune_1001",
+        "narrow_tune_1002",
+        "narrow_tune_1004",
+        "random_tune_1000",
+        "random_tune_1001",
+        "random_tune_1002",
+        "random_tune_1004",
+        "u_shape_tune_1000",
+        "u_shape_tune_1001",
+        "u_shape_tune_1002",
+        "u_shape_tune_1004"
+      ],
+      "validation": [
+        "narrow_tune_1003",
+        "random_tune_1003",
+        "u_shape_tune_1003"
+      ],
+      "shortlist": [
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.5
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        }
+      ],
+      "validation_metrics": [
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.5
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 1.0,
+          "cost_zero_lock_count": 0
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 2
+        }
+      ]
+    },
+    {
+      "seed": 1004,
+      "training": [
+        "narrow_tune_1000",
+        "narrow_tune_1001",
+        "narrow_tune_1002",
+        "narrow_tune_1003",
+        "random_tune_1000",
+        "random_tune_1001",
+        "random_tune_1002",
+        "random_tune_1003",
+        "u_shape_tune_1000",
+        "u_shape_tune_1001",
+        "u_shape_tune_1002",
+        "u_shape_tune_1003"
+      ],
+      "validation": [
+        "narrow_tune_1004",
+        "random_tune_1004",
+        "u_shape_tune_1004"
+      ],
+      "shortlist": [
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.5
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 1.5
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.1875,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.0,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.0,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.75,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 2.25,
+          "predict_time": 3.5,
+          "clearance_cap": 0.75
+        },
+        {
+          "clearance_gain": 0.3125,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.25
+        },
+        {
+          "clearance_gain": 0.25,
+          "velocity_gain": 3.0,
+          "predict_time": 3.5,
+          "clearance_cap": 1.0
+        }
+      ],
+      "validation_metrics": [
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.6666666666666666,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 0.5
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 2
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 2.25,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 2
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 2
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 2
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.0,
+            "predict_time": 3.5,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 2
+        },
+        {
+          "point": {
+            "clearance_gain": 0.3125,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.3333333333333333,
+          "cost_zero_lock_count": 2
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.0,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.1875,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.0,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.0,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.0,
+            "predict_time": 3.0,
+            "clearance_cap": 1.5
+          },
+          "success_macro": 0.0,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 1.0
+          },
+          "success_macro": 0.0,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.0,
+            "clearance_cap": 1.25
+          },
+          "success_macro": 0.0,
+          "cost_zero_lock_count": 1
+        },
+        {
+          "point": {
+            "clearance_gain": 0.25,
+            "velocity_gain": 3.75,
+            "predict_time": 3.5,
+            "clearance_cap": 0.75
+          },
+          "success_macro": 0.0,
+          "cost_zero_lock_count": 1
+        }
+      ]
+    }
+  ]
+}

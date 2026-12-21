@@ -1,14 +1,16 @@
-"""【桩】失败分类。负责人：天健。"""
+"""失败分类。负责人：天健。"""
+
 from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 FAIL_LABELS = ("collision", "stall", "timeout", "detour", "ok", "error")
 
 
-def classify_run(row: "pd.Series", results_dir: Path | str) -> str:
+def classify_run(row: pd.Series, results_dir: Path | str) -> str:
     """给 runs.csv 的一行（一辆车的一个回合）打一个分类标签。
 
     输入
@@ -32,7 +34,29 @@ def classify_run(row: "pd.Series", results_dir: Path | str) -> str:
                      （astar_length 为空时跳过这条）。
     6. "ok"        : 成功且不绕远。
     """
-    raise NotImplementedError("classify_run 尚未实现（负责人：天健，见 Issue「结果统计和失败分类脚本」）")
+
+    reason = row["end_reason"]
+    if reason in ("error", "collision"):
+        return reason
+    if reason == "timeout":
+        return (
+            "stall"
+            if displacement(Path(results_dir) / row["traj_file"]) < 0.3
+            else "timeout"
+        )
+    if reason != "success":
+        raise ValueError(reason)
+    a = row["astar_length"]
+    return "detour" if pd.notna(a) and a > 0 and row["path_length"] > 1.5 * a else "ok"
+
+
+def displacement(path):
+    """Last ten seconds of net motion. Missing telemetry must not imply motion."""
+    with np.load(path) as z:
+        t, x, y = z["t"], z["x"], z["y"]
+    if not len(t) or not np.isfinite([t, x, y]).all() or (np.diff(t) <= 0).any():
+        raise ValueError(f"Invalid trajectory: {path}")
+    return np.hypot(*(v[-1] - np.interp(t[-1] - 10, t, v) for v in (x, y)))
 
 
 def classify(runs_csv: Path | str) -> pd.DataFrame:
@@ -43,4 +67,21 @@ def classify(runs_csv: Path | str) -> pd.DataFrame:
 
     命令行（建议）：python -m analysis.classify_fail results/main/runs.csv
     """
-    raise NotImplementedError("classify 尚未实现（负责人：天健，见 Issue「结果统计和失败分类脚本」）")
+    path = Path(runs_csv)
+    df = pd.read_csv(path, encoding="utf-8", dtype={"git_commit": str})
+    df["fail_label"] = [classify_run(row, path.parent) for _, row in df.iterrows()]
+    print(pd.crosstab(df.method, df.fail_label))
+    return df
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("runs_csv")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    table = classify(args.runs_csv)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        table.to_csv(args.out, index=False, encoding="utf-8")

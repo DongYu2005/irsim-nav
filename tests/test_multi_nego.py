@@ -13,7 +13,8 @@ from nav.runner import run_batch, run_episode
 from nav.scene_io import load_scene
 
 NAMES = ["mr_naive", "mr_right", "mr_prio_id", "mr_prio_dist", "mr_fcfs", "mr_fcfs_cell", "mr_fcfs_nolock",
-         "mr_prio_id2", "mr_prio_dist2", "mr_fcfs2", "mr_fcfs_ext", "mr_fcfs_yield"]
+         "mr_prio_id2", "mr_prio_dist2", "mr_fcfs2", "mr_fcfs_ext", "mr_fcfs_yield",
+         "mr_prio_id3", "mr_fcfs3"]
 DOOR_SWAP = SAMPLE_DIR / "multi_door_swap.yaml"
 
 
@@ -126,3 +127,25 @@ def test_active_yield_solves_door_swap_and_moves_aside():
     assert [r.end_reason for r in results] == ["success", "success"]
     assert any(d.get("evade") for r in results for d in r.debug)                # 让行的一方确实挪开过
     assert min(r.min_robot_clearance for r in results) > 0.0
+
+
+@pytest.mark.parametrize("name", ["mr_prio_id3", "mr_fcfs3"])
+def test_retreat_solves_corridor_at_small_sensing_radius(root, name):
+    """感知半径 2 m：两车都进了走廊才听到对方。让行的一方掉头沿来路退出走廊，两车都到达、不碰撞。
+    第二轮的方法在这里死锁。场景是第三轮的开发集（split=tune）。"""
+    scene = root / "scenes" / "multi3_dev" / "m3_corridor_000.yaml"
+    results = run_episode(scene, name, load_method_params(name), sensing_radius=2.0)
+    assert [r.end_reason for r in results] == ["success", "success"]
+    assert any(d.get("retreat") for r in results for d in r.debug)              # 确实有一方倒退过
+    assert min(r.min_robot_clearance for r in results) > 0.0
+    old = run_episode(scene, "mr_fcfs2", load_method_params("mr_fcfs2"), sensing_radius=2.0, max_time=60.0)
+    assert any(r.end_reason == "timeout" for r in old)
+
+
+def test_round3_mechanisms_do_not_touch_older_methods():
+    """第三轮的机制只在 retreat=True 的方法里生效，旧方法的类属性不变。"""
+    by_name = {c.name: c for c in MULTI_CONTROLLERS}
+    assert [n for n, c in by_name.items() if c.retreat] == ["mr_prio_id3", "mr_fcfs3"]
+    for n in ("mr_prio_id3", "mr_fcfs3"):
+        c = by_name[n]
+        assert c.active_yield and c.extend_narrow and c.sticky

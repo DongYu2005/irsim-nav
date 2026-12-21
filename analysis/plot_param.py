@@ -1,8 +1,9 @@
-"""【桩】参数实验曲线。负责人：天健。"""
+"""参数实验曲线。负责人：天健。"""
+
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 
 def plot_param_curve(
@@ -35,4 +36,99 @@ def plot_param_curve(
     命令行（建议）
         python -m analysis.plot_param results/param/runs.csv --param predict_time --out figs/param.png
     """
-    raise NotImplementedError("plot_param_curve 尚未实现（负责人：天健，见 Issue「作图脚本」）")
+    import json
+
+    import numpy as np
+    import pandas as pd
+    from matplotlib.figure import Figure
+
+    df = pd.read_csv(runs_csv, dtype={"git_commit": str}, encoding="utf-8")
+    if param not in df:
+        df[param] = df.method_params.map(lambda s: json.loads(s).get(param))
+    df = df.dropna(subset=[param])
+    levels = sorted(df[param].unique())
+    if not levels:
+        raise ValueError(param)
+    fig = Figure(figsize=(5.2 * len(metrics), 4.6))
+    axes = fig.subplots(1, len(metrics), squeeze=False)[0]
+    colors = ["#255fac", "#b8500e", "#008577", "#252744"]
+    scenes = [*sorted(df.scene_type.unique()), "all"]
+    for i, scene in enumerate(scenes):
+        sub = df if scene == "all" else df[df.scene_type == scene]
+        color = colors[i % len(colors)]
+        # Dodge overlapping sample counts within each categorical level.
+        xs = np.arange(len(levels)) + (i - (len(scenes) - 1) / 2) * 0.19
+        for ax, m in zip(axes, metrics):
+            ys = []
+            for x, level in zip(xs, levels):
+                g = sub[sub[param] == level]
+                ok = g[g.success == 1]
+                if m == "success_rate":
+                    y = g.success.mean()
+                    label = f"{len(ok)}/{len(g)}"
+                else:
+                    y = ok[m].mean()
+                    label = f"n={len(ok)}"
+                    if len(ok) > 1:
+                        ax.errorbar(
+                            x, y, yerr=ok[m].std(), color=color, capsize=3, alpha=0.7
+                        )
+                ys.append(y)
+                if pd.notna(y):
+                    ax.annotate(
+                        label,
+                        (x, y),
+                        xytext=(0, 7),
+                        textcoords="offset points",
+                        ha="center",
+                        fontsize=8,
+                        color=color,
+                        bbox={"fc": "white", "ec": "none", "pad": 0.2, "alpha": 0.87},
+                    )
+            ax.plot(
+                xs,
+                ys,
+                marker="os^D"[i % 4],
+                label=scene.replace("_", " ").title(),
+                color=color,
+                lw=1.6,
+            )
+    for ax, m in zip(axes, metrics):
+        ax.set_xticks(range(len(levels)), [str(x) for x in levels])
+        ax.set_xlabel(param)
+        ax.set_xlim(-0.5, len(levels) - 0.5)
+        ax.set_title(
+            {
+                "success_rate": "Success rate",
+                "path_length": "Path length (m)",
+                "completion_time": "Completion time (s)",
+            }.get(m, m)
+        )
+        ax.grid(axis="y", alpha=0.18)
+        ax.spines[["top", "right"]].set_visible(False)
+        if m == "success_rate":
+            ax.set_ylim(-0.05, 1.13)
+        else:
+            ax.margins(y=0.15)
+    fig.legend(
+        *axes[0].get_legend_handles_labels(),
+        loc="lower center",
+        ncol=len(scenes),
+        frameon=False,
+    )
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
+    out = Path(out_png)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=180)
+    return out
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("runs_csv")
+    parser.add_argument("--param", required=True)
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    plot_param_curve(args.runs_csv, args.param, args.out)

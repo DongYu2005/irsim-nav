@@ -1,0 +1,35 @@
+{
+  "scene_id": "m3_door_000",
+  "scene_type": "multi",
+  "split": "tune",
+  "seed": 0,
+  "generator": "random:scripts/make_multi_variants.py",
+  "n_robots": 2,
+  "robots": [
+    {
+      "start": [
+        7.917362,
+        10.664456,
+        -0.188907
+      ],
+      "goal": [
+        16.563778,
+        9.01138
+      ]
+    },
+    {
+      "start": [
+        15.647483,
+        8.507294,
+        2.966668
+      ],
+      "goal": [
+        3.324638,
+        10.685122
+      ]
+    }
+  ],
+  "feasible": true,
+  "astar_length": null,
+  "notes": "门宽 0.89 m，门在 y = 8.2，左边 1 辆、右边 1 辆。"
+}
