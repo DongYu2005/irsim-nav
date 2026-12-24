@@ -1,6 +1,6 @@
 # irsim-nav
 
-课程期末大作业 A 题：移动机器人避障导航，仿真平台 [IR-SIM](https://github.com/hanruihua/ir-sim)。
+移动机器人避障导航，仿真平台 [IR-SIM](https://github.com/hanruihua/ir-sim)。
 
 - 基础任务：在随机障碍、U 形、狭窄通道三类场景上比较人工势场法（APF）和动态窗口法（DWA）。
 - 扩展：多车去中心化避障（每辆车只能感知半径 r 内的其他车，通过消息协商让行）。
